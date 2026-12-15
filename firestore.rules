@@ -1,0 +1,23 @@
+rules_version = '2';
+
+// 科目A 40days 自動同期版の Firestore セキュリティルール
+// 方針: ログインした本人の記録だけを読み書きできる。
+// 記録の置き場所: users/{uid}/apps/kamoku-a-40days
+// 貼り付け先: Firebase コンソール → Firestore Database → ルール タブ
+// （手順は README.md 参照）
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 本人のアプリ記録のみ許可
+    match /users/{uid}/apps/{appId} {
+      allow read, write: if request.auth != null
+                         && request.auth.uid == uid;
+    }
+
+    // それ以外はすべて拒否
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

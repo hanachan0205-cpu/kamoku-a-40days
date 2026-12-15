@@ -1,0 +1,32 @@
+{
+  "name": "科目A 40days",
+  "short_name": "科目A 40days",
+  "description": "基本情報技術者試験 科目A免除の学習・クイズアプリ（全40日・1日10問、2027年1月24日の試験に向けて1月23日までに学習を終える計画）。日本語／ミャンマー語対応。Googleログインで回答記録を自動同期。",
+  "lang": "ja",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b7285",
+  "theme_color": "#0b7285",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
