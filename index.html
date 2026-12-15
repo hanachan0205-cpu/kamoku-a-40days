@@ -781,10 +781,7 @@ function buildQuestionCard(q, qi, s){
     ? (lang === "my" ? "New (初出)" : "初出")
     : (lang === "my" ? "Review " + occ + " (復習" + occ + "回目)" : "復習 " + occ + "回目");
   var html = '<div class="q-head"><span class="q-num">' + esc(L.qLabel(qi + 1, s.questionIds.length)) + '</span>' +
-    '<span class="badge phase">' + esc(slotLabel) + "</span>" +
-    '<span class="badge">' + esc(lang === "my" ? q.topicMy : q.topic) + "</span>" +
-    '<span class="badge">' + esc(lang === "my" ? fieldLabelMy(q.category) : q.category) + "</span>" +
-    '<span class="badge">' + esc(middleName(q.middle)) + "</span></div>";
+    '<span class="badge">' + esc(lang === "my" ? fieldLabelMy(q.category) : q.category) + "</span></div>";
   html += '<p class="q-text">' + highlight(qtext, kws) + "</p>";
   html += renderTables(q);
   if (q.code) html += '<pre class="code">' + esc(q.code) + "</pre>";
