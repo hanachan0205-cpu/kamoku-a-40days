@@ -116,6 +116,10 @@ pre.code{background:var(--surface2); border:1px solid var(--line); border-radius
 .feedback.ok{background:var(--ok-bg)}
 .feedback.ng{background:var(--ng-bg)}
 .feedback .verdict{font-weight:900; font-size:1.02rem}
+.feedback p{line-height:1.85; margin:.4em 0 0}
+.feedback .exp-line{display:block; margin-top:.55em}
+.feedback .exp-line:first-child{margin-top:0}
+.feedback .exp-mark{font-weight:900}
 .feedback.ok .verdict{color:var(--ok)}
 .feedback.ng .verdict{color:var(--ng)}
 .src{font-size:.78rem; color:var(--ink2); margin-top:10px}
@@ -415,6 +419,14 @@ function esc(s){
   return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
   });
+}
+function fmtExp(text){
+  return esc(text).split(/\n+/).map(function(line){
+    line = line.trim();
+    if (!line) return "";
+    line = line.replace(/^・(ア|イ|ウ|エ)(：|:)/, '<span class="exp-mark">・$1$2</span>');
+    return '<span class="exp-line">' + line + '</span>';
+  }).join("");
 }
 function highlight(text, keywords){
   var s = String(text == null ? "" : text);
@@ -794,7 +806,7 @@ function buildQuestionCard(q, qi, s){
     var ok = chosen === q.answerIndex;
     html += '<div class="feedback ' + (ok ? "ok" : "ng") + '"><span class="verdict">' +
       esc(ok ? L.correctMsg : L.wrongMsg(MARKS[q.answerIndex])) + "</span><p><b>" + esc(L.explanation) + "</b>" +
-      esc(lang === "my" ? q.explanationMy : q.explanationJa) + "</p>" +
+      fmtExp(lang === "my" ? q.explanationMy : q.explanationJa) + "</p>" +
       '<button type="button" class="btn retry-btn">' + esc(L.retry) + "</button></div>";
   }
   html += '<p class="src">' + esc(q.original ? L.srcOrig : L.srcPast(q.examDate, q.n)) + "</p>";
