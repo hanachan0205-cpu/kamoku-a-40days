@@ -406,7 +406,7 @@ var lang = store.get("lang", "ja");
 var hintOn = store.get("hint", true);
 var answers = store.get("answers42", {});
 if (!answers || typeof answers !== "object") answers = {};
-var currentDay = null, currentMode = "study";
+var currentDay = null, currentMode = "quiz";
 var achieveOpen = false;
 var filterMajor = "", filterCycle = "";
 
@@ -655,7 +655,7 @@ function renderAll(){
 
 function openDay(day){
   if (!isUnlocked(day)) return;
-  currentDay = day; currentMode = "study";
+  currentDay = day; currentMode = "quiz";
   achieveOpen = false;
   syncHomeOnlyUI();
   document.getElementById("homeView").classList.add("hidden");
