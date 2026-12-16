@@ -62,6 +62,7 @@ h2.sec{font-size:1.1rem; margin:26px 0 10px}
 .badge.done{background:var(--accent); color:var(--accent-ink); border-color:transparent}
 .badge.lock{background:var(--ng-bg); color:var(--ng); border-color:transparent}
 .badge.phase{background:var(--hint-bg); color:var(--hint); border-color:transparent}
+.badge.check{background:#fff4e0; color:#9a5b00; border-color:#f0c36d}
 .toolbar{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:14px 0}
 .btn{background:var(--surface); border:1px solid var(--line); color:var(--ink); border-radius:12px; padding:8px 16px; font-weight:700}
 .btn.primary{background:var(--accent); color:var(--accent-ink); border-color:transparent}
@@ -420,6 +421,7 @@ function esc(s){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
   });
 }
+var TERM_CHECK_IDS = new Set(["2026-06-14-q01", "2026-06-14-q03", "2026-06-14-q04", "2026-06-14-q07", "2026-06-14-q10", "2026-06-14-q11", "2026-06-14-q14", "2026-06-14-q15", "2026-06-14-q17", "2026-06-14-q21", "2026-06-14-q23", "2026-06-14-q24", "2026-06-14-q26", "2026-06-14-q27", "2026-06-14-q28", "2026-06-14-q30", "2026-06-14-q31", "2026-06-14-q32", "2026-06-14-q33", "2026-06-14-q35", "2026-06-14-q36", "2026-06-14-q37", "2026-06-14-q38", "2026-06-14-q39", "2026-06-14-q40", "2026-06-14-q43", "2026-06-14-q45", "2026-06-14-q46", "2026-06-14-q50", "2026-06-14-q52", "2026-06-14-q53", "2026-06-14-q54", "2026-06-14-q55", "2026-06-14-q56", "2026-06-14-q60", "2026-07-26-q01", "2026-07-26-q03", "2026-07-26-q05", "2026-07-26-q06", "2026-07-26-q07", "2026-07-26-q08", "2026-07-26-q09", "2026-07-26-q10", "2026-07-26-q12", "2026-07-26-q13", "2026-07-26-q15", "2026-07-26-q16", "2026-07-26-q17", "2026-07-26-q18", "2026-07-26-q28", "2026-07-26-q30", "2026-07-26-q31", "2026-07-26-q32", "2026-07-26-q33", "2026-07-26-q34", "2026-07-26-q35", "2026-07-26-q36", "2026-07-26-q38", "2026-07-26-q39", "2026-07-26-q41", "2026-07-26-q43", "2026-07-26-q45", "2026-07-26-q46", "2026-07-26-q47", "2026-07-26-q48", "2026-07-26-q49", "2026-07-26-q50", "2026-07-26-q51", "2026-07-26-q52", "2026-07-26-q53", "2026-07-26-q54", "2026-07-26-q55", "2026-07-26-q56", "2026-07-26-q58", "2026-07-26-q60", "2026-12-13-q02", "2026-12-13-q07", "2026-12-13-q08", "2026-12-13-q09", "2026-12-13-q11", "2026-12-13-q13", "2026-12-13-q14", "2026-12-13-q15", "2026-12-13-q16", "2026-12-13-q17", "2026-12-13-q18", "2026-12-13-q19", "2026-12-13-q20", "2026-12-13-q21", "2026-12-13-q22", "2026-12-13-q24", "2026-12-13-q26", "2026-12-13-q27", "2026-12-13-q28", "2026-12-13-q29", "2026-12-13-q30", "2026-12-13-q31", "2026-12-13-q32", "2026-12-13-q33", "2026-12-13-q34", "2026-12-13-q37", "2026-12-13-q38", "2026-12-13-q39", "2026-12-13-q40", "2026-12-13-q41", "2026-12-13-q44", "2026-12-13-q45", "2026-12-13-q46", "2026-12-13-q47", "2026-12-13-q48", "2026-12-13-q49", "2026-12-13-q50", "2026-12-13-q52", "2026-12-13-q53", "2026-12-13-q55", "2026-12-13-q56", "2026-12-13-q58", "2026-12-13-q59", "2026-12-13-q60"]);
 function fmtExp(text){
   return esc(text).split(/\n+/).map(function(line){
     line = line.trim();
@@ -781,7 +783,9 @@ function buildQuestionCard(q, qi, s){
     ? (lang === "my" ? "New (初出)" : "初出")
     : (lang === "my" ? "Review " + occ + " (復習" + occ + "回目)" : "復習 " + occ + "回目");
   var html = '<div class="q-head"><span class="q-num">' + esc(L.qLabel(qi + 1, s.questionIds.length)) + '</span>' +
-    '<span class="badge">' + esc(lang === "my" ? fieldLabelMy(q.category) : q.category) + "</span></div>";
+    '<span class="badge">' + esc(lang === "my" ? fieldLabelMy(q.category) : q.category) + "</span>" +
+    (!TERM_CHECK_IDS.has(q.id) ? "" : '<span class="badge check">' + esc(lang === "my" ? "အခြား ဝေါဟာရများလည်း စစ်ဆေးပါ (他の用語もチェック)" : "他の用語もチェック") + "</span>") +
+    "</div>";
   html += '<p class="q-text">' + highlight(qtext, kws) + "</p>";
   html += renderTables(q);
   if (q.code) html += '<pre class="code">' + esc(q.code) + "</pre>";
