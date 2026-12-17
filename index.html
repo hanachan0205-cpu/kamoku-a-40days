@@ -319,6 +319,11 @@ var I18N = {
     hintLabel: "ヒント強調表示",
     resetDay: "解答をリセットする",
     dayScore: function(a,c,t){ return "このDay：" + a + " / " + t + " 問回答 ・ 正解 " + c + " 問"; },
+    dayScoreSaved: function(a,c,t){ return "このDay：" + a + " / " + t + " 問回答 ・ 正解 " + c + " 問 ・ 前回の点数として保存しました"; },
+    lastScore: function(sc,t){ return "前回の点数 " + sc + " / " + t; },
+    lastScoreNone: "前回の点数 未受験",
+    resultPrevNote: "この点数がDay一覧の「前回の点数」になります。",
+    attemptNote: function(last){ return "1問ごとに判定され、10問すべて解くと正解数が得点として前回の点数に保存されます。" + (last ? "前回の点数は " + last.score + " / " + last.total + " です。" : ""); },
     unlockBadge: function(d){ return d + " 07:00 JST 解放"; },
     open: "学習できます", done: "完了", locked: "ロック中",
     questions: "問",
@@ -340,7 +345,6 @@ var I18N = {
     },
     srcOrig: "オリジナル補充問題（本アプリ作成）",
     correctMsg: "正解！", wrongMsg: function(m){ return "不正解… 正解は " + m + " です。"; },
-    retry: "もう一度解く",
     explanation: "解説：",
     resultTitle: function(c,t){ return "Day完了！ スコア " + c + " / " + t; },
     resultMsg: function(p){ return "正答率 " + p + "%。" + (p >= 60 ? "合格ライン（60%）を超えました。この調子で続けましょう。" : "合格ラインは60%です。解説モードで復習してから再挑戦しましょう。"); },
@@ -377,6 +381,11 @@ var I18N = {
     hintLabel: "အရိပ်အမြွက် မီးမောင်းထိုးပြမှု (ヒント強調表示)",
     resetDay: "အဖြေများကို ပြန်လည်သတ်မှတ်ရန် (解答をリセットする)",
     dayScore: function(a,c,t){ return "ဤ Day：" + a + " / " + t + " မေးခွန်း ဖြေဆိုပြီး ・ အဖြေမှန် " + c + " မေးခွန်း"; },
+    dayScoreSaved: function(a,c,t){ return "ဤ Day：" + a + " / " + t + " မေးခွန်း ဖြေဆိုပြီး ・ အဖြေမှန် " + c + " မေးခွန်း ・ ယခင်အမှတ်အဖြစ် သိမ်းဆည်းပြီး (前回の点数として保存しました)"; },
+    lastScore: function(sc,t){ return "ယခင်အမှတ် (前回の点数) " + sc + " / " + t; },
+    lastScoreNone: "ယခင်အမှတ် မဖြေရသေး (前回の点数 未受験)",
+    resultPrevNote: "ဤအမှတ်သည် Day စာရင်းရှိ ယခင်အမှတ် ဖြစ်လာမည် (この点数がDay一覧の「前回の点数」になります)。",
+    attemptNote: function(last){ return "မေးခွန်းတစ်ခုချင်းစီကို စစ်ဆေးပြီး ၁၀ ခုလုံး ဖြေဆိုပြီးပါက အဖြေမှန်အရေအတွက်ကို ယခင်အမှတ်အဖြစ် သိမ်းဆည်းမည် (1問ごとに判定され、10問すべて解くと前回の点数に保存されます)。" + (last ? "ယခင်အမှတ်မှာ " + last.score + " / " + last.total + " ဖြစ်သည် (前回の点数)。" : ""); },
     unlockBadge: function(d){ return d + " 07:00 JST တွင် ဖွင့်မည် (解放)"; },
     open: "သင်ယူနိုင်သည် (学習できます)", done: "ပြီးစီးပြီး (完了)", locked: "သော့ခတ်ထားသည် (ロック中)",
     questions: "မေးခွန်း (問)",
@@ -398,7 +407,6 @@ var I18N = {
     },
     srcOrig: "မူရင်း ဖြည့်စွက် ပြဿနာ (オリジナル補充問題) — ဤ app မှ ဖန်တီးထားသည်",
     correctMsg: "မှန်ကန်သည် (正解)！", wrongMsg: function(m){ return "မှားယွင်းသည် (不正解)… အဖြေမှန်မှာ " + m + " ဖြစ်သည်။"; },
-    retry: "နောက်တစ်ကြိမ် ထပ်ဖြေရန် (もう一度解く)",
     explanation: "ရှင်းလင်းချက် (解説)：",
     resultTitle: function(c,t){ return "Day ပြီးစီးပြီး (完了)！ ရမှတ် (スコア) " + c + " / " + t; },
     resultMsg: function(p){ return "မှန်ကန်မှု နှုန်း (正答率) " + p + "%။" + (p >= 60 ? "အောင်မြင်မှု လိုင်း (合格ライン) 60% ကို ကျော်လွန်ခဲ့သည်။ ဤအတိုင်း ဆက်လက် ကြိုးစားပါ။" : "အောင်မြင်မှု လိုင်း (合格ライン) မှာ 60% ဖြစ်သည်။ ရှင်းလင်းချက် Mode (解説モード) တွင် ပြန်လည် လေ့လာပြီးမှ ထပ်မံ ကြိုးစားပါ။"); },
@@ -415,6 +423,41 @@ var lang = store.get("lang", "ja");
 var hintOn = store.get("hint", true);
 var answers = store.get("answers42", {});
 if (!answers || typeof answers !== "object") answers = {};
+var lastScores = store.get("lastScores", {});
+if (!lastScores || typeof lastScores !== "object") lastScores = {};
+/* 今回の挑戦。Dayを選び直すたびに selections はリセットされ、1問ごとに判定する。
+   10問すべて解いた時点で正解数を lastScores[day] (前回の点数) に保存し、
+   answers (全体の回答記録・達成率・同期用) もその時点で書き換える。 */
+var attempt = null;
+function saveScores(){ store.set("lastScores", lastScores); }
+function lastScoreOf(day){
+  var v = lastScores[day];
+  return (v && typeof v.score === "number") ? v : null;
+}
+function startAttempt(day){ attempt = { day: day, selections: {}, completed: false, score: null }; }
+function attemptStats(s){
+  var a = 0, c = 0;
+  if (attempt && attempt.day === s.day){
+    s.questionIds.forEach(function(qid){
+      var k = slotKey(s.day, qid);
+      if (attempt.selections[k] !== undefined){ a++; if (attempt.selections[k] === QMAP[qid].answerIndex) c++; }
+    });
+  }
+  return { answered: a, correct: c, total: s.questionIds.length,
+           completed: !!(attempt && attempt.day === s.day && attempt.completed) };
+}
+function finalizeAttempt(s){
+  var c = 0;
+  s.questionIds.forEach(function(qid){
+    var k = slotKey(s.day, qid);
+    answers[k] = attempt.selections[k];
+    if (attempt.selections[k] === QMAP[qid].answerIndex) c++;
+  });
+  attempt.completed = true; attempt.score = c;
+  lastScores[s.day] = { score: c, total: s.questionIds.length, at: Date.now() };
+  saveScores();
+  store.set("answers42", answers);
+}
 var currentDay = null, currentMode = "quiz";
 var achieveOpen = false;
 var filterMajor = "", filterCycle = "";
@@ -619,19 +662,18 @@ function renderWeeks(){
       var s = schedOf(di);
       if (!dayMatches(s)) continue;
       anyHit = true;
-      var unlocked = isUnlocked(di), st = dayStats(s);
-      var done = st.answered === st.total && st.total > 0;
+      var unlocked = isUnlocked(di), last = lastScoreOf(di);
       var badge;
       if (!unlocked) badge = '<span class="badge lock">🔒 ' + esc(L.locked) + "</span>" +
         '<span class="badge">' + esc(L.unlockBadge(dayDateLabel(di))) + "</span>";
-      else if (done) badge = '<span class="badge done">' + esc(L.done) + " ✓ " + st.correct + "/" + st.total + "</span>";
       else badge = '<span class="badge open">' + esc(L.open) + "</span>" +
-        '<span class="badge">' + st.answered + "/" + st.total + " " + esc(L.questions) + "</span>";
+        (last ? '<span class="badge phase">' + esc(L.lastScore(last.score, last.total)) + "</span>"
+              : '<span class="badge">' + esc(L.lastScoreNone) + "</span>");
       rows += '<button type="button" class="day-row' + (unlocked ? "" : " locked") + (di === today ? " today" : "") + '" data-day="' + di + '" id="dayrow-' + di + '"' + (unlocked ? "" : ' aria-disabled="true"') + ">" +
         '<span class="dnum">Day ' + di + "</span>" +
         '<span class="dmain"><span class="dtitle">' + esc(dayDateFull(di)) + " ・ " + esc(dayTitle(s)) + "</span>" +
         '<span class="dmeta">' + badge + "</span>" +
-        (unlocked ? '<span class="pbar"><i style="width:' + (st.total ? st.answered / st.total * 100 : 0) + '%"></i></span>' : "") +
+        (unlocked ? '<span class="pbar cbar"><i style="width:' + (last && last.total ? last.score / last.total * 100 : 0) + '%"></i></span>' : "") +
         "</span></button>";
     }
     if (!rows) continue;
@@ -674,6 +716,7 @@ function renderAll(){
 function openDay(day){
   if (!isUnlocked(day)) return;
   currentDay = day; currentMode = "quiz";
+  startAttempt(day);
   achieveOpen = false;
   syncHomeOnlyUI();
   document.getElementById("homeView").classList.add("hidden");
@@ -693,7 +736,8 @@ function renderDay(){
   var L = t(), s = schedOf(currentDay);
   document.getElementById("backBtn").textContent = L.back;
   document.getElementById("dayTitle").textContent = "Day " + s.day + " ・ " + dayDateFull(s.day) + " — " + dayTitle(s);
-  document.getElementById("daySummary").textContent = (lang === "my" ? focusCardOf(s).bodyMy : focusCardOf(s).bodyJa);
+  document.getElementById("daySummary").textContent =
+    (lang === "my" ? focusCardOf(s).bodyMy : focusCardOf(s).bodyJa) + " " + L.attemptNote(lastScoreOf(s.day));
   document.getElementById("tabStudy").textContent = L.tabStudy;
   document.getElementById("tabQuiz").textContent = L.tabQuiz;
   document.getElementById("tabStudy").setAttribute("aria-selected", currentMode === "study" ? "true" : "false");
@@ -758,13 +802,16 @@ function renderQuiz(s){
   document.getElementById("hintToggle").setAttribute("aria-checked", hintOn ? "true" : "false");
   document.getElementById("hintToggleLabel").textContent = L.hintLabel + (hintOn ? " ON" : " OFF");
   document.getElementById("resetDayBtn").textContent = L.resetDay;
-  var st = dayStats(s);
+  var st = attemptStats(s);
   document.getElementById("dayBar").style.width = (st.total ? st.answered / st.total * 100 : 0) + "%";
-  document.getElementById("dayScoreLabel").textContent = L.dayScore(st.answered, st.correct, st.total);
+  document.getElementById("dayScoreLabel").textContent = st.completed
+    ? L.dayScoreSaved(st.answered, st.correct, st.total)
+    : L.dayScore(st.answered, st.correct, st.total);
   var res = document.getElementById("dayResult");
-  if (st.answered === st.total && st.total > 0){
+  if (st.completed){
     var p = Math.round(st.correct / st.total * 100);
-    res.innerHTML = '<div class="result"><b>' + esc(L.resultTitle(st.correct, st.total)) + "</b><p>" + esc(L.resultMsg(p)) + "</p></div>";
+    res.innerHTML = '<div class="result"><b>' + esc(L.resultTitle(st.correct, st.total)) + "</b><p>" +
+      esc(L.resultMsg(p)) + "<br>" + esc(L.resultPrevNote) + "</p></div>";
   } else res.innerHTML = "";
   var list = document.getElementById("quizList");
   list.innerHTML = "";
@@ -775,8 +822,8 @@ function renderQuiz(s){
 function buildQuestionCard(q, qi, s){
   var L = t();
   var key = slotKey(s.day, q.id);
-  var answered = answers[key] !== undefined;
-  var chosen = answers[key];
+  var chosen = (attempt && attempt.day === s.day) ? attempt.selections[key] : undefined;
+  var answered = chosen !== undefined;
   var card = document.createElement("article");
   card.className = "card q-card";
   card.setAttribute("data-q-index", String(qi));
@@ -812,26 +859,26 @@ function buildQuestionCard(q, qi, s){
     var ok = chosen === q.answerIndex;
     html += '<div class="feedback ' + (ok ? "ok" : "ng") + '"><span class="verdict">' +
       esc(ok ? L.correctMsg : L.wrongMsg(MARKS[q.answerIndex])) + "</span><p><b>" + esc(L.explanation) + "</b>" +
-      fmtExp(lang === "my" ? q.explanationMy : q.explanationJa) + "</p>" +
-      '<button type="button" class="btn retry-btn">' + esc(L.retry) + "</button></div>";
+      fmtExp(lang === "my" ? q.explanationMy : q.explanationJa) + "</p></div>";
   }
   html += '<p class="src">' + esc(q.original ? L.srcOrig : L.srcPast(q.examDate, q.n)) + "</p>";
   card.innerHTML = html;
   if (!answered){
     card.querySelectorAll(".choice").forEach(function(btn){
       btn.addEventListener("click", function(){
-        answers[key] = Number(btn.getAttribute("data-ci"));
-        store.set("answers42", answers);
+        if (!attempt || attempt.day !== s.day) startAttempt(s.day);
+        if (attempt.completed || attempt.selections[key] !== undefined) return;
+        attempt.selections[key] = Number(btn.getAttribute("data-ci"));
+        if (Object.keys(attempt.selections).length >= s.questionIds.length) finalizeAttempt(s);
         renderQuiz(s); renderHeader();
-        var cards = document.getElementById("quizList").children;
-        if (cards[qi]) cards[qi].scrollIntoView({ block: "center" });
+        if (attempt.completed){
+          var res = document.getElementById("dayResult");
+          if (res && res.scrollIntoView) res.scrollIntoView({ block: "center" });
+        } else {
+          var cards = document.getElementById("quizList").children;
+          if (cards[qi]) cards[qi].scrollIntoView({ block: "center" });
+        }
       });
-    });
-  } else {
-    card.querySelector(".retry-btn").addEventListener("click", function(){
-      delete answers[key];
-      store.set("answers42", answers);
-      renderQuiz(s); renderHeader();
     });
   }
   return card;
@@ -896,14 +943,19 @@ document.getElementById("hintToggle").addEventListener("click", function(){
   if (currentDay !== null && currentMode === "quiz") renderQuiz(schedOf(currentDay));
 });
 document.getElementById("resetDayBtn").addEventListener("click", function(){
-  var s = schedOf(currentDay);
-  s.questionIds.forEach(function(qid){ delete answers[slotKey(s.day, qid)]; });
-  store.set("answers42", answers);
-  renderQuiz(s); renderHeader();
+  if (currentDay === null) return;
+  startAttempt(currentDay);
+  renderQuiz(schedOf(currentDay)); renderHeader();
+  window.scrollTo(0, 0);
 });
 document.getElementById("resetAllBtn").addEventListener("click", function(){
   answers = {};
   store.set("answers42", answers);
+  Object.keys(lastScores).forEach(function(k){
+    lastScores[k] = { score: null, total: 10, at: Date.now() };
+  });
+  saveScores();
+  attempt = null;
   renderHeader(); renderWeeks();
 });
 document.getElementById("weekList").addEventListener("click", function(ev){
@@ -990,7 +1042,8 @@ lastUnlockCount = unlockedCount();
      onSnapshot で他デバイスの変更を即時反映する。
    - マージ方針: 回答済みを優先して統合 (union)。
      同じ問題で値が違う場合は更新時刻の新しい方、
-     「もう一度解く/リセット」の削除は tombstone 時刻で伝播する。 */
+     「全体リセット」の削除は tombstone 時刻で伝播する。
+     前回の点数 (lastScores) はDayごとに at の新しい方を採用する。 */
 (function(){
   "use strict";
   var SYNC_I18N = {
@@ -1092,6 +1145,7 @@ lastUnlockCount = unlockedCount();
     if (!docRef) return;
     var payload = {
       answers: JSON.parse(JSON.stringify(window.answers || {})),
+      lastScores: JSON.parse(JSON.stringify(window.lastScores || {})),
       meta: JSON.parse(JSON.stringify(meta)),
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     };
@@ -1104,7 +1158,9 @@ lastUnlockCount = unlockedCount();
   var origSet = store.set.bind(store);
   store.set = function(k, v){
     origSet(k, v);
-    if (k !== "answers42" || suppressHook) return;
+    if (suppressHook) return;
+    if (k === "lastScores"){ schedulePush(); return; }
+    if (k !== "answers42") return;
     var now = Date.now();
     var cur = v || {};
     Object.keys(cur).forEach(function(key){
@@ -1124,7 +1180,35 @@ lastUnlockCount = unlockedCount();
     schedulePush();
   };
 
-  function mergeRemote(remoteAnswers, remoteMeta){
+  function stableDeep(o){
+    if (o === null || typeof o !== "object") return JSON.stringify(o);
+    if (Array.isArray(o)) return "[" + o.map(stableDeep).join(",") + "]";
+    return "{" + Object.keys(o).sort().map(function(k){
+      return JSON.stringify(k) + ":" + stableDeep(o[k]);
+    }).join(",") + "}";
+  }
+  function mergeScores(remoteScores){
+    remoteScores = remoteScores || {};
+    var localScores = window.lastScores || {};
+    var mergedScores = {}, scoreKeys = {};
+    [localScores, remoteScores].forEach(function(o){
+      Object.keys(o).forEach(function(k){ scoreKeys[k] = 1; });
+    });
+    Object.keys(scoreKeys).forEach(function(k){
+      var l = localScores[k], r = remoteScores[k];
+      if (l && r) mergedScores[k] = ((r.at || 0) >= (l.at || 0)) ? r : l;
+      else mergedScores[k] = l || r;
+    });
+    if (stableDeep(mergedScores) !== stableDeep(localScores)){
+      suppressHook = true;
+      window.lastScores = mergedScores;
+      origSet("lastScores", mergedScores);
+      suppressHook = false;
+      if (typeof window.renderAll === "function") window.renderAll();
+    }
+    if (stableDeep(mergedScores) !== stableDeep(remoteScores)) schedulePush();
+  }
+  function mergeRemote(remoteAnswers, remoteMeta, remoteScores){
     remoteAnswers = remoteAnswers || {};
     remoteMeta = remoteMeta || { t: {}, del: {} };
     var rt = remoteMeta.t || {}, rdel = remoteMeta.del || {};
@@ -1168,6 +1252,7 @@ lastUnlockCount = unlockedCount();
       prevAnswers = JSON.parse(JSON.stringify(window.answers || {}));
     }
     if (remoteChanged) schedulePush();
+    mergeScores(remoteScores);
   }
 
   function loadScript(src){
@@ -1212,7 +1297,7 @@ lastUnlockCount = unlockedCount();
                    .collection("apps").doc("kamoku-a-40days");
         unsub = docRef.onSnapshot(function(snap){
           var data = snap.exists ? (snap.data() || {}) : {};
-          mergeRemote(data.answers || {}, data.meta || { t: {}, del: {} });
+          mergeRemote(data.answers || {}, data.meta || { t: {}, del: {} }, data.lastScores || {});
           if (state !== "signedIn"){ state = "signedIn"; renderSyncUI(); }
         }, function(e){
           state = "error"; errorMsg = (e && e.code) || String(e); renderSyncUI();
