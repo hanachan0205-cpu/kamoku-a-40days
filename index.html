@@ -64,6 +64,8 @@ h2.sec{font-size:1.1rem; margin:26px 0 10px}
 .badge.phase{background:var(--hint-bg); color:var(--hint); border-color:transparent}
 .badge.check{background:#fff4e0; color:#9a5b00; border-color:#f0c36d}
 .toolbar{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:14px 0}
+.quiz-reset-row{justify-content:center; margin:22px 0 8px}
+.quiz-reset-row .btn{min-height:48px; padding:10px 22px}
 .btn{background:var(--surface); border:1px solid var(--line); color:var(--ink); border-radius:12px; padding:8px 16px; font-weight:700}
 .btn.primary{background:var(--accent); color:var(--accent-ink); border-color:transparent}
 .today-cta{display:inline-flex; align-items:center; justify-content:center; margin:0; padding:12px 22px; font-size:1rem; border-radius:12px; min-height:52px}
@@ -218,12 +220,14 @@ footer.note{color:var(--ink2); font-size:.8rem; margin:34px 0 0; border-top:1px 
         <button class="switch" id="hintToggle" role="switch" aria-checked="true" type="button">
           <span class="track" aria-hidden="true"></span><span id="hintToggleLabel"></span>
         </button>
-        <button class="btn danger" id="resetDayBtn" type="button"></button>
       </div>
       <div class="bar" role="progressbar"><i id="dayBar" style="width:0%"></i></div>
       <div class="bar-label" id="dayScoreLabel"></div>
       <div id="dayResult"></div>
       <div id="quizList"></div>
+      <div class="toolbar quiz-reset-row">
+        <button class="btn danger" id="resetDayBtn" type="button"></button>
+      </div>
     </section>
   </main>
 
@@ -313,7 +317,7 @@ var I18N = {
     back: "← Day一覧へ戻る",
     tabStudy: "解説モード", tabQuiz: "クイズモード",
     hintLabel: "ヒント強調表示",
-    resetDay: "このDayの記録をリセット",
+    resetDay: "解答をリセットする",
     dayScore: function(a,c,t){ return "このDay：" + a + " / " + t + " 問回答 ・ 正解 " + c + " 問"; },
     unlockBadge: function(d){ return d + " 07:00 JST 解放"; },
     open: "学習できます", done: "完了", locked: "ロック中",
@@ -371,7 +375,7 @@ var I18N = {
     back: "← Day စာရင်းသို့ ပြန်သွားရန် (Day一覧へ戻る)",
     tabStudy: "ရှင်းလင်းချက် Mode (解説モード)", tabQuiz: "Quiz Mode (クイズモード)",
     hintLabel: "အရိပ်အမြွက် မီးမောင်းထိုးပြမှု (ヒント強調表示)",
-    resetDay: "ဤ Day ၏ မှတ်တမ်းကို ပြန်လည်သတ်မှတ် (リセット)",
+    resetDay: "အဖြေများကို ပြန်လည်သတ်မှတ်ရန် (解答をリセットする)",
     dayScore: function(a,c,t){ return "ဤ Day：" + a + " / " + t + " မေးခွန်း ဖြေဆိုပြီး ・ အဖြေမှန် " + c + " မေးခွန်း"; },
     unlockBadge: function(d){ return d + " 07:00 JST တွင် ဖွင့်မည် (解放)"; },
     open: "သင်ယူနိုင်သည် (学習できます)", done: "ပြီးစီးပြီး (完了)", locked: "သော့ခတ်ထားသည် (ロック中)",
@@ -774,7 +778,8 @@ function buildQuestionCard(q, qi, s){
   var answered = answers[key] !== undefined;
   var chosen = answers[key];
   var card = document.createElement("article");
-  card.className = "card";
+  card.className = "card q-card";
+  card.setAttribute("data-q-index", String(qi));
   var kws = lang === "my" ? (q.hintKeywordsMy || []) : (q.hintKeywordsJa || []);
   var qtext = lang === "my" ? q.questionMy : q.questionJa;
   var choices = lang === "my" ? q.choicesMy : q.choicesJa;
@@ -832,10 +837,53 @@ function buildQuestionCard(q, qi, s){
   return card;
 }
 
+/* 言語切替で再描画しても、見ていた問題が画面からずれないようにする。
+   切替前に「画面内で最も大きく見えているカード」とその上端の画面内位置を覚え、
+   切替後に同じカードの上端が同じ位置へ来るようスクロールを戻す。
+   例: 問4の頭が画面上部にある状態で切り替えれば、問4の頭が同じ位置に残る。 */
+function captureLangAnchor(){
+  var selector = null;
+  if (currentDay !== null && currentMode === "quiz") selector = "#quizList > .q-card";
+  else if (currentDay !== null && currentMode === "study") selector = "#studyPane > .card";
+  else if (currentDay === null) selector = "#weekList .day-row";
+  if (!selector) return null;
+  var vh = window.innerHeight || document.documentElement.clientHeight;
+  var best = null;
+  document.querySelectorAll(selector).forEach(function(el, i){
+    var r = el.getBoundingClientRect();
+    var visible = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+    if (visible <= 0) return;
+    if (!best || visible > best.visible) best = { selector: selector, index: i, top: r.top, visible: visible };
+  });
+  return best;
+}
+function restoreLangAnchor(anchor){
+  if (!anchor) return;
+  var el = document.querySelectorAll(anchor.selector)[anchor.index];
+  if (!el) return;
+  var rect = el.getBoundingClientRect();
+  if (rect.height <= 0) return; /* 閉じた週の中など、表示されていない要素には戻さない */
+  var delta = rect.top - anchor.top;
+  if (Math.abs(delta) > 0.5) window.scrollBy(0, delta);
+}
 document.getElementById("langBtn").addEventListener("click", function(){
+  var anchor = captureLangAnchor();
   lang = lang === "ja" ? "my" : "ja";
   store.set("lang", lang);
   renderAll();
+  restoreLangAnchor(anchor);
+  /* フォントや図の読み込みで高さが後から変わる場合に備え、少し遅れて再調整する。
+     その間にユーザーが自分でスクロールしたら、そちらを優先して止める。 */
+  var userMoved = false;
+  function markMoved(){ userMoved = true; }
+  window.addEventListener("wheel", markMoved, { passive: true });
+  window.addEventListener("touchmove", markMoved, { passive: true });
+  requestAnimationFrame(function(){ if (!userMoved) restoreLangAnchor(anchor); });
+  setTimeout(function(){
+    window.removeEventListener("wheel", markMoved);
+    window.removeEventListener("touchmove", markMoved);
+    if (!userMoved) restoreLangAnchor(anchor);
+  }, 400);
 });
 document.getElementById("backBtn").addEventListener("click", function(){
   closeDay();
