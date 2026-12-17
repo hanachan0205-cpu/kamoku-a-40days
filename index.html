@@ -50,6 +50,14 @@ button{transition:transform 150ms ease-out, background-color 150ms ease-out, bor
 .wrap{max-width:880px; margin:0 auto; padding:20px 16px 120px}
 header.top{padding:8px 0 4px}
 h1{font-size:1.45rem; line-height:1.4; margin:0 0 4px; font-weight:900}
+.app-switch{display:flex; gap:6px; margin:0 0 10px; padding:4px; background:var(--surface2); border:1px solid var(--line); border-radius:14px}
+.app-switch a{flex:1; display:flex; align-items:center; justify-content:center; min-height:44px; padding:8px 6px; border-radius:10px; color:var(--ink2); font-weight:700; font-size:.95rem; text-decoration:none; text-align:center; -webkit-tap-highlight-color:transparent; transition:background-color 150ms ease-out, color 150ms ease-out, transform 150ms ease-out}
+.app-switch a:active{transform:scale(.96)}
+.app-switch a.active{background:var(--accent); color:var(--accent-ink)}
+.app-switch a:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+@media (prefers-reduced-motion: reduce){ .app-switch a{transition:none} .app-switch a:active{transform:none} }
+.visually-hidden{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+
 .sub{color:var(--ink2); margin:0 0 14px; font-size:.95rem}
 html{touch-action:manipulation}
 .bar{height:10px; background:var(--surface2); border-radius:99px; overflow:hidden; margin:10px 0 4px}
@@ -178,7 +186,7 @@ footer.note{color:var(--ink2); font-size:.8rem; margin:34px 0 0; border-top:1px 
     <button class="btn" id="backBtn" type="button"></button>
   </div>
   <header class="top">
-    <h1 id="appTitle"></h1>
+    <nav class="app-switch" aria-label="アプリ切替"><a class="active" href="#" aria-current="page">科目A 40days</a><a href="oic.html">科目A OIC 40days</a></nav><h1 id="appTitle" class="visually-hidden"></h1>
     <p class="sub" id="appSub"></p>
         <div class="sync-bar" id="syncBar">
       <span class="sync-status" id="syncStatus"></span>
