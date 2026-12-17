@@ -847,7 +847,6 @@ function buildQuestionCard(q, qi, s){
     : (lang === "my" ? "Review " + occ + " (復習" + occ + "回目)" : "復習 " + occ + "回目");
   var html = '<div class="q-head"><span class="q-num">' + esc(L.qLabel(qi + 1, s.questionIds.length)) + '</span>' +
     '<span class="badge">' + esc(lang === "my" ? fieldLabelMy(q.category) : q.category) + "</span>" +
-    (!TERM_CHECK_IDS.has(q.id) ? "" : '<span class="badge check">' + esc(lang === "my" ? "အခြား ဝေါဟာရများလည်း စစ်ဆေးပါ (他の用語もチェック)" : "他の用語もチェック") + "</span>") +
     "</div>";
   html += '<p class="q-text">' + highlight(qtext, kws) + "</p>";
   html += renderTables(q);
