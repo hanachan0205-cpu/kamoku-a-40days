@@ -196,6 +196,10 @@ footer.note{color:var(--ink2); font-size:.8rem; margin:34px 0 0; border-top:1px 
   background:var(--accent); color:var(--accent-ink); border:none; border-radius:99px;
   padding:12px 20px; font-weight:700; box-shadow:0 4px 18px rgb(0 0 0 / .25); min-height:48px;
 }
+
+#toTopBtn{position:fixed;right:16px;bottom:16px;z-index:60;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:20px;line-height:1;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .2s ease}
+#toTopBtn.show{opacity:1;pointer-events:auto}
+#toTopBtn:active{transform:scale(.96)}
 </style></head><body>
 <div class="wrap">
   <div class="day-backbar hidden" id="dayBackBar">
@@ -254,12 +258,13 @@ footer.note{color:var(--ink2); font-size:.8rem; margin:34px 0 0; border-top:1px 
     </div>
     <div class="bar" role="progressbar"><i id="dayBar" style="width:0%"></i></div>
     <div class="bar-label" id="dayScoreLabel"></div>
-    <div id="dayResult"></div>
     <div id="quizList"></div>
+    <div id="dayResult"></div>
   </main>
 
   <footer class="note" id="footerNote">基本情報技術者試験 科目A免除試験の過去問（令和5〜7年）から390問を厳選。解説は学習用に作成したもので、公式解説ではありません。外部サイトの解説リンクは各リンク先の解説です。</footer>
 </div>
+<button id="toTopBtn" type="button" aria-label="TOPへ戻る" title="TOPへ戻る">↑</button>
 <button id="langBtn" type="button">日本語 / မြန်မာဘာသာ</button>
 
 <script>
@@ -682,11 +687,9 @@ function answer(id,ci,n){
   if(attempt.completed||id in attempt.selections)return;
   attempt.selections[id]=ci;
   if(Object.keys(attempt.selections).length>=currentIds().length)finalizeAttempt();
+  const keepY=window.scrollY;
   renderDay();
-  if(attempt.completed){
-    const res=$('dayResult');
-    if(res&&res.scrollIntoView)res.scrollIntoView({block:'center'});
-  }
+  if(attempt.completed)window.scrollTo(0,keepY);
 }
 function resetAttempt(){
   if(view.day===null)return;
@@ -1049,5 +1052,13 @@ window.FIREBASE_CONFIG = {
   });
 })();
 
+</script>
+<script>
+(function(){
+  var b=document.getElementById("toTopBtn"); if(!b) return;
+  function onScroll(){ b.classList.toggle("show", window.scrollY>400); }
+  window.addEventListener("scroll",onScroll,{passive:true}); onScroll();
+  b.addEventListener("click",function(){ window.scrollTo({top:0,behavior:"smooth"}); });
+})();
 </script>
 </body></html>
