@@ -260,6 +260,7 @@ footer.note{color:var(--ink2); font-size:.8rem; margin:34px 0 0; border-top:1px 
     <div class="bar-label" id="dayScoreLabel"></div>
     <div id="quizList"></div>
     <div id="dayResult"></div>
+    <div style="text-align:center;margin:16px 0"><button class="btn danger" id="resetDayBtn2" type="button">解答をリセットする</button></div>
   </main>
 
   <footer class="note" id="footerNote">基本情報技術者試験 科目A免除試験の過去問（令和5〜7年）から390問を厳選。解説は学習用に作成したもので、公式解説ではありません。外部サイトの解説リンクは各リンク先の解説です。</footer>
@@ -612,7 +613,7 @@ function render(){
   $('resetAllBtn').textContent=L().resetAll;
   $('tabQuiz').textContent=L().tabQuiz;
   $('tabStudy').textContent=L().tabStudy;
-  $('resetDayBtn').textContent=L().resetDay;
+  $('resetDayBtn').textContent=L().resetDay;$('resetDayBtn2').textContent=L().resetDay;
   $('footerNote').textContent=L().footer;
   const inDay=view.day!==null;
   const showAchieve=!inDay&&achieveOpen;
@@ -723,6 +724,7 @@ $('resetAllBtn').onclick=()=>{
   Object.keys(lastScores).forEach(k=>{lastScores[k]={score:null,total:10,at:Date.now()}});
   saveScores();attempt=null;render();
 };
+$('resetDayBtn2').onclick=()=>{if(confirm(L().confirmReset))resetAttempt();};
 $('resetDayBtn').onclick=()=>{
   if(confirm(L().confirmReset))resetAttempt();
 };

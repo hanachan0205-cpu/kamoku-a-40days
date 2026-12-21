@@ -260,6 +260,7 @@ footer.note{color:var(--ink2); font-size:.8rem; margin:34px 0 0; border-top:1px 
       <div class="bar-label" id="dayScoreLabel"></div>
       <div id="quizList"></div>
     <div id="dayResult"></div>
+    <div style="text-align:center;margin:16px 0"><button class="btn danger" id="resetDayBtn2" type="button"></button></div>
     </section>
   </main>
 
@@ -933,6 +934,7 @@ function renderQuiz(s){
   document.getElementById("hintToggle").setAttribute("aria-checked", hintOn ? "true" : "false");
   document.getElementById("hintToggleLabel").textContent = L.hintLabel + (hintOn ? " ON" : " OFF");
   document.getElementById("resetDayBtn").textContent = L.resetDay;
+  document.getElementById("resetDayBtn2").textContent = L.resetDay;
   var st = attemptStats(s);
   document.getElementById("dayBar").style.width = (st.total ? st.answered / st.total * 100 : 0) + "%";
   document.getElementById("dayScoreLabel").textContent = (st.completed && !s.year && s.day !== 0)
@@ -1083,6 +1085,12 @@ document.getElementById("hintToggle").addEventListener("click", function(){
   else if (currentDay !== null && currentMode === "quiz") renderQuiz(schedOf(currentDay));
 });
 document.getElementById("resetDayBtn").addEventListener("click", function(){
+  if (currentDay === null) return;
+  startAttempt(currentDay);
+  renderQuiz(practice ? practice : schedOf(currentDay)); renderHeader();
+  window.scrollTo(0, 0);
+});
+document.getElementById("resetDayBtn2").addEventListener("click", function(){
   if (currentDay === null) return;
   startAttempt(currentDay);
   renderQuiz(practice ? practice : schedOf(currentDay)); renderHeader();
