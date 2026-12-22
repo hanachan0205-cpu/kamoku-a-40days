@@ -864,12 +864,19 @@ function closeDay(){
   renderHeader(); renderWeeks();
   window.scrollTo(0, 0);
 }
+
+function expectedNote(ids){
+  var c=[0,0,0],e=0,w=[0.9,0.5,0.25];
+  ids.forEach(function(id){var q=QMAP[id];var d=(q&&q.diff)||2;c[d-1]++;e+=w[d-1];});
+  var avg=Math.round(e),safe=Math.min(ids.length,avg+2);
+  if(lang==="my")return "ခက်ခဲမှုအလိုက် မျှော်မှန်းအမှတ် "+e.toFixed(2).replace(/0$/,"")+" / "+ids.length+"（★易 "+c[0]+"・★★中 "+c[1]+"・★★★難 "+c[2]+"）。"+avg+" မှတ်ဝန်းကျင်သည် ပျမ်းမျှ၊ "+safe+" မှတ်နှင့်အထက်သည် ပိုမိုစိတ်ချရသည် (期待値・平均並み・余裕側)。";
+  return "難易度による期待値 "+e.toFixed(2).replace(/0$/,"")+" / "+ids.length+"（★易 "+c[0]+"問・★★中 "+c[1]+"問・★★★難 "+c[2]+"問）。"+avg+"点前後で平均並み、"+safe+"点以上で余裕側です。";
+}
 function renderDay(){
   var L = t(), s = schedOf(currentDay);
   document.getElementById("backBtn").textContent = L.back;
   document.getElementById("dayTitle").textContent = "Day " + s.day + " ・ " + dayDateFull(s.day) + " — " + dayTitle(s);
-  document.getElementById("daySummary").textContent =
-    (lang === "my" ? focusCardOf(s).bodyMy : focusCardOf(s).bodyJa) + " " + L.attemptNote(lastScoreOf(s.day));
+  document.getElementById("daySummary").textContent = expectedNote(s.questionIds);
   document.getElementById("tabStudy").textContent = L.tabStudy;
   document.getElementById("tabQuiz").textContent = L.tabQuiz;
   document.getElementById("tabStudy").setAttribute("aria-selected", currentMode === "study" ? "true" : "false");

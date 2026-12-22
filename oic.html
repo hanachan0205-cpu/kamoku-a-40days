@@ -544,6 +544,14 @@ function renderAchievePanel(){
   ch+='</div>';
   $('achieveCorrect').innerHTML=ch;
 }
+
+function expectedNote(ids){
+  const c=[0,0,0],w=[0.9,0.5,0.25];let e=0;
+  ids.forEach(id=>{const q=QMAP[id];const d=(q&&q.diff)||2;c[d-1]++;e+=w[d-1];});
+  const avg=Math.round(e),safe=Math.min(ids.length,avg+2);
+  if(lang==='my')return "ခက်ခဲမှုအလိုက် မျှော်မှန်းအမှတ် "+e.toFixed(2).replace(/0$/,"")+" / "+ids.length+"（★易 "+c[0]+"・★★中 "+c[1]+"・★★★難 "+c[2]+"）。"+avg+" မှတ်ဝန်းကျင်သည် ပျမ်းမျှ၊ "+safe+" မှတ်နှင့်အထက်သည် ပိုမိုစိတ်ချရသည် (期待値・平均並み・余裕側)。";
+  return "難易度による期待値 "+e.toFixed(2).replace(/0$/,"")+" / "+ids.length+"（★易 "+c[0]+"問・★★中 "+c[1]+"問・★★★難 "+c[2]+"問）。"+avg+"点前後で平均並み、"+safe+"点以上で余裕側です。";
+}
 function renderDay(){
   const i=view.day,ids=currentIds(),s=attemptStats(i),last=practice?null:lastScoreOf(i);
   $('hintToggle').setAttribute('aria-checked',hintOn?'true':'false');
@@ -553,10 +561,7 @@ function renderDay(){
     $('daySummary').textContent=L().practiceSummary(ids.length);
   }else{
     $('dayTitle').textContent='Day '+(i+1)+' ・ '+dateFull(i)+' — '+(i===39?L().review:L().normal);
-    $('daySummary').textContent=(i===39?L().summaryReview:L().summaryNormal)
-      +'（'+dayFieldMix(i)+'）'+L().summaryNote
-      +(last?L().summaryLast(last.score,last.total):'')
-      +L().summaryExp;
+    $('daySummary').textContent=expectedNote(ids);
   }
   $('tabQuiz').setAttribute('aria-selected',view.mode==='quiz');
   $('tabStudy').setAttribute('aria-selected',view.mode==='exp');
