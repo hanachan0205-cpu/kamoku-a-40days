@@ -151,7 +151,6 @@ pre.code{background:var(--surface2); border:1px solid var(--line); border-radius
 .exp-link{display:inline-block; margin-top:10px; font-weight:700; color:var(--accent); text-decoration:underline; text-underline-offset:3px}
 .result{background:var(--surface); border:2px solid var(--accent); border-radius:var(--radius); padding:18px; margin:16px 0; text-align:center}
 .result b{font-size:1.5rem}
-footer.note{color:var(--ink2); font-size:.8rem; margin:34px 0 0; border-top:1px solid var(--line); padding-top:14px}
 #langBtn{
   position:fixed; bottom:calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); left:20px; z-index:9999;
   background:var(--accent); color:var(--accent-ink); border:none; border-radius:99px;
@@ -282,7 +281,6 @@ footer.note{color:var(--ink2); font-size:.8rem; margin:34px 0 0; border-top:1px 
     </section>
   </main>
 
-  <footer class="note" id="footerNote"></footer>
 </div>
 
 <button id="toTopBtn" type="button" aria-label="TOPへ戻る" title="TOPへ戻る">↑</button>
@@ -401,7 +399,6 @@ var I18N = {
     expLink: "過去問道場の解説を見る ↗",
     resultTitle: function(c,t){ return "Day完了！ スコア " + c + " / " + t; },
     resultMsg: function(p){ return "正答率 " + p + "%。" + (p >= 60 ? "合格ライン（60%）を超えました。この調子で続けましょう。" : "合格ラインは60%です。解説モードで復習してから再挑戦しましょう。"); },
-    footer: "※ 本アプリの解説は学習用の解説であり、IPAの公式解説ではありません。過去問の日本語・ミャンマー語テキストは機械支援で抽出・翻訳したもので、ネイティブによる逐語確認は行っていません。大切な箇所は公式の問題冊子でも確認してください。出題は2026年6月・7月・12月実施分の実物114問・補充8問・令和8年度公開問題17問・過去問237問の全376問で、解説は正解だけでなく不正解の選択肢すべてに触れています。Day1〜38は1日10問、Day39（前々日）とDay40（前日）は60問の模擬試験で、試験前日の1月23日までに学習を終える計画です。毎日解いて間違えた問題の解説を確認し、模擬試験で60%以上を安定して取れるようになれば合格圏が目安です（保証ではありません）。",
     practiceTitle: "絞り込み演習（年度・難易度）",
     practiceNote: "条件に合う問題だけを集めて解けます。絞り込み演習の回答は全体の記録・前回の点数には保存されません（練習用）。",
     yearAll: "年度：すべて", diffAll: "難易度：すべて", wrongAll: "対象：すべて", wrongOnly: "対象：間違えている問題だけ",
@@ -475,7 +472,6 @@ var I18N = {
     expLink: "Past-question explanation (過去問道場の解説を見る) ↗",
     resultTitle: function(c,t){ return "Day ပြီးစီးပြီး (完了)！ ရမှတ် (スコア) " + c + " / " + t; },
     resultMsg: function(p){ return "မှန်ကန်မှု နှုန်း (正答率) " + p + "%။" + (p >= 60 ? "အောင်မြင်မှု လိုင်း (合格ライン) 60% ကို ကျော်လွန်ခဲ့သည်။ ဤအတိုင်း ဆက်လက် ကြိုးစားပါ။" : "အောင်မြင်မှု လိုင်း (合格ライン) မှာ 60% ဖြစ်သည်။ ရှင်းလင်းချက် Mode (解説モード) တွင် ပြန်လည် လေ့လာပြီးမှ ထပ်မံ ကြိုးစားပါ။"); },
-    footer: "※ ဤ app ၏ ရှင်းလင်းချက်များသည် သင်ယူမှုအတွက် ရှင်းလင်းချက်များ ဖြစ်ပြီး IPA ၏ တရားဝင် ရှင်းလင်းချက်များ မဟုတ်ပါ။ မြန်မာဘာသာပြန်သည် စက်အကူအညီဖြင့် ပြန်ဆိုထားခြင်း ဖြစ်သည်။ မေးခွန်း 376 ခုလုံး (အစစ်အမှန် 114 ခု・ဖြည့်စွက် 8 ခု・公開問題 17 ခု・ယခင်မေးခွန်း 237 ခု) ဖြစ်ပြီး Day1〜38 သည် တစ်နေ့ မေးခွန်း 10 ခု၊ Day39 (前々日) နှင့် Day40 (前日) သည် မေးခွန်း 60 ခု Mock Exam (模擬試験) ဖြစ်သည်။ Mock Exam တွင် 60% အထက်ကို တည်ငြိမ်စွာ ရရှိလာလျှင် အောင်မြင်မှု အတိုင်းအတာ (合格圏) ၏ မှတ်တိုင် ဖြစ်သည် (အာမခံချက် မဟုတ်ပါ)။",
     practiceTitle: "စစ်ထုတ် လေ့ကျင့်ခန်း (絞り込み演習：年度・難易度)",
     practiceNote: "အခြေအနေနှင့် ကိုက်ညီသော မေးခွန်းများကိုသာ စုစည်း၍ ဖြေဆိုနိုင်သည်။ ဤလေ့ကျင့်ခန်း၏ အဖြေများကို မှတ်တမ်းတွင် သိမ်းဆည်းမည် မဟုတ်ပါ (絞り込み演習の回答は記録に保存されません)。",
     yearAll: "နှစ် (年度)：အားလုံး", diffAll: "အခက်အခဲ (難易度)：အားလုံး", wrongAll: "ပစ်မှတ် (対象)：အားလုံး", wrongOnly: "ပစ်မှတ် (対象)：မှားနေသော မေးခွန်းများသာ (間違えている問題だけ)",
@@ -734,7 +730,6 @@ function renderHeader(){
   document.getElementById("achieveBtn").textContent = L.achieveBtn;
   document.getElementById("resetAllBtn").textContent = L.resetAll;
   document.getElementById("noHit").textContent = L.noHit;
-  document.getElementById("footerNote").innerHTML = esc(I18N.ja.footer) + "<br><br>" + esc(I18N.my.footer);
   renderAchievePanel();
 }
 function syncHomeOnlyUI(){

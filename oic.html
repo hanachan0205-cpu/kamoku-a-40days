@@ -147,7 +147,6 @@ pre.code{background:var(--surface2); border:1px solid var(--line); border-radius
 .src{font-size:.78rem; color:var(--ink2); margin-top:10px}
 .result{background:var(--surface); border:2px solid var(--accent); border-radius:var(--radius); padding:18px; margin:16px 0; text-align:center}
 .result b{font-size:1.5rem}
-footer.note{color:var(--ink2); font-size:.8rem; margin:34px 0 0; border-top:1px solid var(--line); padding-top:14px}
 
 .day-backbar{display:flex; justify-content:flex-start; align-items:center; margin:0 0 10px; padding:0}
 .day-backbar .btn{min-height:48px; padding:10px 18px; font-size:1rem}
@@ -281,7 +280,6 @@ footer.note{color:var(--ink2); font-size:.8rem; margin:34px 0 0; border-top:1px 
     <div style="text-align:center;margin:16px 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="backBtn2" type="button">← 戻る</button><button class="btn danger" id="resetDayBtn2" type="button">解答をリセットする</button></div>
   </main>
 
-  <footer class="note" id="footerNote">基本情報技術者試験 科目A免除試験の過去問（令和5〜7年）から390問を厳選。解説は学習用に作成したもので、公式解説ではありません。外部サイトの解説リンクは各リンク先の解説です。</footer>
 </div>
 <button id="toTopBtn" type="button" aria-label="TOPへ戻る" title="TOPへ戻る">↑</button>
 <button id="langBtn" type="button">日本語 / မြန်မာဘာသာ</button>
@@ -382,7 +380,6 @@ ja:{
   appNote:'※科目A 40daysは基本情報科目Aの過去問から<br>　科目A OIC 40daysは科目A免除試験の過去問から出題',
   today:'問題を指定して解く',todayClose:'問題を指定して解くを閉じる',achieve:'達成率',back:'← 戻る',resetAll:'全体の記録をリセット',
   tabQuiz:'クイズモード',tabStudy:'解説モード',resetDay:'解答をリセットする',
-  footer:'基本情報技術者試験 科目A免除試験の過去問から390問を厳選。Day1〜38は1日10問、Day39（前々日）とDay40（前日）は60問の模擬試験です。解説は学習用に作成したもので、公式解説ではありません。ミャンマー語訳は機械支援による翻訳です。外部サイトの解説リンクは各リンク先の解説です。',
   week:w=>'第'+w+'週',locked:'ロック中',unlock:d=>d+' 07:00 JST 解放',open:'学習できます',
   lastScore:(sc,t)=>'前回の点数 '+sc+' / '+t,lastNone:'前回の点数 未受験',
   review:'模擬試験（前日・60問）',mock39:'模擬試験（前々日・60問）',normal:'過去問10問',
@@ -424,7 +421,6 @@ my:{
   back:'← ပြန်သွားရန် (戻る)',resetAll:'မှတ်တမ်းအားလုံးကို ပြန်လည်သတ်မှတ် (全体の記録をリセット)',
   tabQuiz:'Quiz Mode (クイズモード)',tabStudy:'ရှင်းလင်းချက် Mode (解説モード)',
   resetDay:'အဖြေများကို ပြန်လည်သတ်မှတ်ရန် (解答をリセットする)',
-  footer:'ယခင်မေးခွန်း 390 ခုကို ရွေးချယ်ထားသည်။ ရှင်းလင်းချက်များသည် သင်ယူမှုအတွက်ဖြစ်ပြီး တရားဝင် ရှင်းလင်းချက် မဟုတ်ပါ။ မြန်မာဘာသာပြန်သည် စက်အကူအညီဖြင့် ပြန်ဆိုထားခြင်း ဖြစ်သည်။',
   week:w=>'အပတ် (週) '+w,locked:'သော့ခတ်ထားသည် (ロック中)',unlock:d=>d+' 07:00 JST တွင် ဖွင့်မည် (解放)',
   open:'သင်ယူနိုင်သည် (学習できます)',
   lastScore:(sc,t)=>'ယခင်အမှတ် (前回の点数) '+sc+' / '+t,lastNone:'ယခင်အမှတ် မဖြေရသေး (前回の点数 未受験)',
@@ -732,7 +728,6 @@ function render(){
   $('tabQuiz').textContent=L().tabQuiz;
   $('tabStudy').textContent=L().tabStudy;
   $('resetDayBtn').textContent=L().resetDay;$('resetDayBtn2').textContent=L().resetDay;
-  $('footerNote').textContent=L().footer;
   const inDay=view.day!==null;
   const showAchieve=!inDay&&achieveOpen;
   $('homeView').classList.toggle('hidden',inDay||showAchieve);
