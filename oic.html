@@ -383,8 +383,8 @@ ja:{
   week:w=>'第'+w+'週',locked:'ロック中',unlock:d=>d+' 07:00 JST 解放',open:'学習できます',
   lastScore:(sc,t)=>'前回の点数 '+sc+' / '+t,lastNone:'前回の点数 未受験',
   review:'模擬試験（前日・60問）',mock39:'模擬試験（前々日・60問）',normal:'過去問10問',
-  achieveLabel:(a,t)=>'達成率（回答済みの問題 '+a+' / 開放済みの問題 '+t+'）',
-  fieldAchieve:'分野別の達成率',correctGraph:'正解率グラフ',correctOverall:'全体の正解率',
+  achieveLabel:(a,t)=>'達成率（模擬試験を除く・回答済みの問題 '+a+' / 開放済みの問題 '+t+'）',
+  fieldAchieve:'分野別の達成率（模擬試験を除く）',correctGraph:'正解率グラフ（模擬試験を除く）',correctOverall:'全体の正解率',
   noAnswer:'まだ回答がありません',correctCounts:(c,a)=>'正解 '+c+' / 回答済みの問題 '+a,
   stillNo:'0 / 0 (0%) ・ まだ回答がありません',
   fieldMix:(t,m)=>'テクノロジ系'+t+'問 ・ マネジメント／ストラテジ系'+m+'問',
@@ -426,9 +426,9 @@ my:{
   open:'သင်ယူနိုင်သည် (学習できます)',
   lastScore:(sc,t)=>'ယခင်အမှတ် (前回の点数) '+sc+' / '+t,lastNone:'ယခင်အမှတ် မဖြေရသေး (前回の点数 未受験)',
   review:'Mock Exam (模擬試験・前日・60問)',mock39:'Mock Exam (模擬試験・前々日・60問)',normal:'ယခင်မေးခွန်း 10 ခု (過去問10問)',
-  achieveLabel:(a,t)=>'အောင်မြင်မှု နှုန်း (達成率) — ဖြေဆိုပြီးသော မေးခွန်း (回答済みの問題) '+a+' / ဖွင့်ထားသော မေးခွန်း (開放済みの問題) '+t,
-  fieldAchieve:'နယ်ပယ်အလိုက် အောင်မြင်မှု နှုန်း (分野別の達成率)',
-  correctGraph:'မှန်ကန်မှု နှုန်း ဂရပ် (正解率グラフ)',correctOverall:'စုစုပေါင်း မှန်ကန်မှု နှုန်း (全体の正解率)',
+  achieveLabel:(a,t)=>'အောင်မြင်မှု နှုန်း (達成率・模擬試験を除く) — စမ်းသပ်စာမေးပွဲ မပါ (模擬試験を除く)・ဖြေဆိုပြီးသော မေးခွန်း (回答済みの問題) '+a+' / ဖွင့်ထားသော မေးခွန်း (開放済みの問題) '+t,
+  fieldAchieve:'နယ်ပယ်အလိုက် အောင်မြင်မှု နှုန်း (分野別の達成率・模擬試験を除く)',
+  correctGraph:'မှန်ကန်မှု နှုန်း ဂရပ် (正解率グラフ・模擬試験を除く)',correctOverall:'စုစုပေါင်း မှန်ကန်မှု နှုန်း (全体の正解率)',
   noAnswer:'ဖြေဆိုထားသော မေးခွန်း မရှိသေးပါ (まだ回答がありません)',
   correctCounts:(c,a)=>'အဖြေမှန် (正解) '+c+' / ဖြေဆိုပြီးသော မေးခွန်း '+a,
   stillNo:'0 / 0 (0%) ・ မဖြေရသေးပါ (まだ回答がありません)',
@@ -567,8 +567,8 @@ function radarStats(){
   try { aAns = JSON.parse(localStorage.getItem("fe42_answers42") || "{}") || {}; } catch(e){}
   try { oAns = JSON.parse(localStorage.getItem("past40_answers") || "{}") || {}; } catch(e){}
   Object.keys(aAns).forEach(function(k){
-    var m = k.match(/^d\d+-(.+)$/);
-    if (m) add(RADAR_META_A[m[1]], aAns[k]);
+    var m = k.match(/^d(\d+)-(.+)$/);
+    if (m && Number(m[1]) <= 38) add(RADAR_META_A[m[2]], aAns[k]); /* 模擬試験Day39・40を除外 */
   });
   Object.keys(oAns).forEach(function(k){ add(RADAR_META_OIC[k], oAns[k]); });
   return st;
@@ -578,7 +578,7 @@ function radarHtml(){
   var names = my
     ? ["အခြေခံ・ကွန်ပျူတာ စနစ် (基礎・システム)", "ကွန်ရက်・လုံခြုံရေး・DB (ネットワーク・セキュリティ・DB)", "ဖွံ့ဖြိုးတိုးတက်မှု နည်းပညာ (開発技術)", "Management (マネジメント系)", "Strategy (ストラテジ系)"]
     : ["基礎理論・コンピュータシステム", "ネットワーク・セキュリティ・DB", "開発技術", "マネジメント系", "ストラテジ系"];
-  var title = my ? "ဘုံ Radar (共通レーダー：科目A＋OIC)" : "共通レーダー（科目A＋OIC）";
+  var title = my ? "ဘုံ Radar (共通レーダー：科目A＋OIC・模擬試験を除く)" : "共通レーダー（科目A＋OIC・模擬試験を除く）";
   var legAct = my ? "မှန်ကန်မှု နှုန်း (正答率)" : "正答率";
   var legExp = my ? "မျှော်မှန်း မှန်ကန်မှု နှုန်း (期待正答率・難易度換算)" : "期待正答率（難易度換算）";
   var noAns = my ? "မဖြေရသေး (未回答)" : "未回答";
@@ -627,10 +627,10 @@ function renderAchievePanel(){
       if(answers[q.id]===q.answer){c++;if(gC[q.genre])gC[q.genre][0]++}
     }
   });
-  /* 達成率は開放済みDayの問題だけを分母・分子にする（正解率グラフは従来どおり回答済み全体） */
+  /* 達成率は開放済みDayの問題だけを分母・分子にし、模擬試験Day39・40（index38・39）は除外。正解率グラフ・レーダーも、模試の回答を全体記録に保存しないことで除外される */
   let ua=0,total=0;
   DATA.days.forEach((ids,i)=>{
-    if(!unlocked(i))return;
+    if(i>=38||!unlocked(i))return;
     ids.forEach(id=>{
       const q=QMAP[id];if(!q)return;
       total++;if(gA[q.genre])gA[q.genre][1]++;
@@ -790,12 +790,15 @@ function finalizeAttempt(){
     attempt.completed=true;attempt.score=c;return;
   }
   ids.forEach(id=>{
-    answers[id]=attempt.selections[id];
+    /* 模擬試験（Day39・40=index38・39）の回答は全体記録に保存しない。
+       OIC側の記録は問題単位で通常Dayと区別できないため、保存すると達成率・レーダー・正解率グラフに混ざる。
+       前回の点数だけ保存する。 */
+    if(i<38)answers[id]=attempt.selections[id];
     if(attempt.selections[id]===QMAP[id].answer)c++;
   });
   attempt.completed=true;attempt.score=c;
   lastScores[i]={score:c,total:ids.length,at:Date.now()};
-  saveScores();save();
+  saveScores();if(i<38)save();
 }
 function answer(id,ci,n){
   if(view.mode==='exp'||view.day===null)return;
