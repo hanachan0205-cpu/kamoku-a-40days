@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<title>科目A oic 40Days</title>
+<title>科目A OIC 40days</title>
 <meta name="description" content="基本情報技術者試験 科目A免除試験の過去問390問（直近3年・本番比率）を40日・1日10問で解く学習アプリ。2027年1月24日の試験に向けて1月23日までに学習を終える計画。" />
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f8e9" />
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101a10" />
@@ -221,7 +221,6 @@ footer.note{color:var(--ink2); font-size:.8rem; margin:34px 0 0; border-top:1px 
   <header class="top" id="topHeader">
     <nav class="app-switch" aria-label="アプリ切替"><a href="https://kamoku-a-40days.vercel.app/">科目A 40days</a><a class="active" href="#" aria-current="page">科目A OIC 40days</a></nav><h1 id="appTitle" class="visually-hidden">科目A OIC 40days</h1>
     <p class="app-note" id="appNote">※科目A 40daysは基本情報科目Aの過去問から<br>　科目A OIC 40daysは科目A免除試験の過去問から出題</p>
-    <p class="sub" id="appSub">2026/12/15〜2027/1/23 学習終了 ・ 試験は1/24 ・ 1日10問×40日（全390問・直近3年の過去問を本番比率で厳選）</p>
     <div class="sync-bar" id="syncBar">
       <span class="sync-status" id="syncStatus"></span>
       <button class="btn hidden" id="syncBtn" type="button"></button>
@@ -377,7 +376,6 @@ if(lang!=='my')lang='ja';
 Object.defineProperty(window,'lang',{get:()=>lang,set:v=>{lang=v}});
 const I18N={
 ja:{
-  sub:'2026/12/15〜2027/1/23 学習終了 ・ 試験は1/24 ・ 1日10問×40日（全390問・直近3年の過去問を本番比率で厳選）',
   appNote:'※科目A 40daysは基本情報科目Aの過去問から<br>　科目A OIC 40daysは科目A免除試験の過去問から出題',
   today:'問題を指定して解く',todayClose:'問題を指定して解くを閉じる',achieve:'達成率',back:'← 戻る',resetAll:'全体の記録をリセット',
   tabQuiz:'クイズモード',tabStudy:'解説モード',resetDay:'解答をリセットする',
@@ -418,7 +416,6 @@ ja:{
   practiceResultNote:'この結果は記録に保存されていません。'
 },
 my:{
-  sub:'2026/12/15〜2027/1/23 သင်ယူမှု ပြီးဆုံးမည် ・ စာမေးပွဲမှာ 1/24 ・ တစ်နေ့ မေးခွန်း 10 ခု × 40 ရက် (မေးခွန်း 390 ခုလုံး)',
   appNote:'※科目A 40days သည် အခြေခံသတင်းအချက်အလက် ဘာသာရပ် A ၏ ယခင်မေးခွန်းများမှ၊<br>　科目A OIC 40days သည် ဘာသာရပ် A ကင်းလွတ်ခွင့် စာမေးပွဲ၏ ယခင်မေးခွန်းများမှ ထုတ်ထားသည် (科目A 40daysは基本情報科目Aの過去問から／科目A OIC 40daysは科目A免除試験の過去問から出題)',
   today:'မေးခွန်းရွေးချယ်၍ ဖြေဆိုရန် (問題を指定して解く)',todayClose:'မေးခွန်းရွေးချယ်၍ ဖြေဆိုရန် ကို ပိတ်ရန် (問題を指定して解くを閉じる)',achieve:'အောင်မြင်မှု နှုန်း (達成率)',
   back:'← ပြန်သွားရန် (戻る)',resetAll:'မှတ်တမ်းအားလုံးကို ပြန်လည်သတ်မှတ် (全体の記録をリセット)',
@@ -723,7 +720,6 @@ function renderDay(){
 function render(){
   document.documentElement.lang=lang==='my'?'my':'ja';
   document.body.classList.toggle('my',lang==='my');
-  $('appSub').textContent=L().sub;
   $('appNote').innerHTML=L().appNote;
   $('todayStudyBtn').textContent=practiceOpen?L().todayClose:L().today;
   $('achieveBtn').textContent=L().achieve;
@@ -739,7 +735,6 @@ function render(){
   $('dayView').classList.toggle('hidden',!inDay);
   $('dayBackBar').classList.toggle('hidden',!inDay);
   $('homeCtaRow').classList.toggle('hidden',inDay);
-  $('appSub').classList.toggle('hidden',inDay);
   $('achievePanel').classList.toggle('hidden',!showAchieve);
   $('achieveBtn').setAttribute('aria-expanded',showAchieve?'true':'false');
   $('practicePanel').classList.toggle('hidden',!practiceOpen);

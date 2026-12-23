@@ -214,7 +214,6 @@ footer.note{color:var(--ink2); font-size:.8rem; margin:34px 0 0; border-top:1px 
   <header class="top">
     <nav class="app-switch" aria-label="アプリ切替"><a class="active" href="#" aria-current="page">科目A 40days</a><a href="oic.html">科目A OIC 40days</a></nav><h1 id="appTitle" class="visually-hidden"></h1>
     <p class="app-note" id="appNote">※科目A 40daysは基本情報科目Aの過去問から<br>　科目A OIC 40daysは科目A免除試験の過去問から出題</p>
-    <p class="sub" id="appSub"></p>
         <div class="sync-bar" id="syncBar">
       <span class="sync-status" id="syncStatus"></span>
       <button class="btn hidden" id="syncBtn" type="button"></button>
@@ -341,7 +340,6 @@ var PHASE_TIPS_MY = [
 var I18N = {
   ja: {
     title: "科目A 40days",
-    sub: "2026/12/15〜2027/1/23 学習終了 ・ 試験は1/24 ・ 1日10問×40日（全240問・大半を2回）",
     appNote: "※科目A 40daysは基本情報科目Aの過去問から<br>　科目A OIC 40daysは科目A免除試験の過去問から出題",
     todayStudy: "問題を指定して解く",
     todayStudyClose: "問題を指定して解くを閉じる",
@@ -417,7 +415,6 @@ var I18N = {
   },
   my: {
     title: "科目A 40days",
-    sub: "2026/12/15〜2027/1/23 သင်ယူမှု ပြီးဆုံးမည် ・ စာမေးပွဲမှာ 1/24 ・ တစ်နေ့ မေးခွန်း 10 ခု × 40 ရက် (မေးခွန်း 240 ခုလုံး・အများစုကို 2 ကြိမ်)",
     appNote: "※科目A 40days သည် အခြေခံသတင်းအချက်အလက် ဘာသာရပ် A ၏ ယခင်မေးခွန်းများမှ၊<br>　科目A OIC 40days သည် ဘာသာရပ် A ကင်းလွတ်ခွင့် စာမေးပွဲ၏ ယခင်မေးခွန်းများမှ ထုတ်ထားသည် (科目A 40daysは基本情報科目Aの過去問から／科目A OIC 40daysは科目A免除試験の過去問から出題)",
     todayStudy: "မေးခွန်းရွေးချယ်၍ ဖြေဆိုရန် (問題を指定して解く)",
     todayStudyClose: "မေးခွန်းရွေးချယ်၍ ဖြေဆိုရန် ကို ပိတ်ရန် (問題を指定して解くを閉じる)",
@@ -728,7 +725,6 @@ function latestUnlockedDay(){
 function renderHeader(){
   var L = t(), s = allStats();
   document.getElementById("appTitle").textContent = L.title;
-  document.getElementById("appSub").textContent = L.sub;
   document.getElementById("appNote").innerHTML = L.appNote;
   document.getElementById("todayStudyBtn").textContent = practiceOpen ? L.todayStudyClose : L.todayStudy;
   document.getElementById("achieveBtn").textContent = L.achieveBtn;
@@ -758,8 +754,6 @@ function syncHomeOnlyUI(){
   if (homeView) homeView.classList.toggle("hidden", !isHome || showAchieve);
   var dayView = document.getElementById("dayView");
   if (dayView) dayView.classList.toggle("hidden", currentDay === null);
-  var appSub = document.getElementById("appSub");
-  if (appSub) appSub.classList.toggle("hidden", !isHome);
   var btn = document.getElementById("achieveBtn");
   if (btn) btn.setAttribute("aria-expanded", showAchieve ? "true" : "false");
   var pp = document.getElementById("practicePanel");
