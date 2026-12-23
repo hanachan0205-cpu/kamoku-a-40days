@@ -54,6 +54,7 @@ h1{font-size:1.45rem; line-height:1.4; margin:0 0 4px; font-weight:900}
 .app-switch a{flex:1; display:flex; align-items:center; justify-content:center; min-height:44px; padding:8px 6px; border-radius:10px; color:var(--ink2); font-weight:700; font-size:.95rem; text-decoration:none; text-align:center; -webkit-tap-highlight-color:transparent; transition:background-color 150ms ease-out, color 150ms ease-out, transform 150ms ease-out}
 .app-switch a:active{transform:scale(.96)}
 .app-switch a.active{background:var(--accent); color:var(--accent-ink)}
+.app-note{margin:-4px 2px 10px; font-size:.8rem; line-height:1.5; color:var(--ink2)}
 .app-switch a:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
 @media (prefers-reduced-motion: reduce){ .app-switch a{transition:none} .app-switch a:active{transform:none} }
 .visually-hidden{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
@@ -79,11 +80,23 @@ h2.sec{font-size:1.1rem; margin:26px 0 10px}
 .today-cta{display:inline-flex; align-items:center; justify-content:center; margin:0; padding:12px 22px; font-size:1rem; border-radius:12px; min-height:52px}
 .cta-row{display:flex; flex-wrap:wrap; gap:10px; align-items:stretch; margin:10px 0 8px}
 .cta-row .today-cta{flex:1 1 auto}
-#achieveBtn[aria-expanded="true"]{background:var(--accent); color:var(--accent-ink); border-color:transparent}
+#achieveBtn[aria-expanded="true"],#todayStudyBtn[aria-expanded="true"]{background:var(--accent); color:var(--accent-ink); border-color:transparent}
 .achieve-panel{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; margin:10px 0 4px}
 .achieve-main{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
 .achieve-main b{font-size:1.9rem; line-height:1.1; color:var(--accent)}
 .achieve-main span{color:var(--ink2); font-size:.88rem}
+.radar-wrap{margin-top:14px}
+.radar-wrap svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+.radar-grid{fill:none;stroke:var(--line);stroke-width:1}
+.radar-axis{stroke:var(--line);stroke-width:1}
+.radar-exp{fill:none;stroke:var(--gold);stroke-width:2;stroke-dasharray:5 4;stroke-linejoin:round}
+.radar-act{fill:var(--accent);fill-opacity:.25;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+.radar-label{fill:var(--ink);font-size:11px;font-weight:700}
+.radar-stat{fill:var(--ink2);font-size:11px}
+.radar-legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;color:var(--ink2);font-size:.85rem;margin-top:2px}
+.radar-legend .sw{display:inline-block;width:18px;height:0;vertical-align:middle;margin-right:6px}
+.radar-legend .sw-act{border-top:3px solid var(--accent)}
+.radar-legend .sw-exp{border-top:3px dashed var(--gold)}
 .btn.danger{color:var(--ng)}
 .tabs{display:flex; gap:8px; margin:16px 0 6px}
 .tab{flex:1; border-radius:12px; border:1px solid var(--line); background:var(--surface); color:var(--ink); font-weight:700; padding:10px}
@@ -180,7 +193,7 @@ footer.note{color:var(--ink2); font-size:.8rem; margin:34px 0 0; border-top:1px 
 .practice-panel h2{font-size:1.02rem; margin:0 0 4px}
 .practice-panel .pr-note{color:var(--ink2); font-size:.86rem; margin:0 0 10px}
 .practice-controls{display:grid; gap:8px}
-@media (min-width:680px){ .practice-controls{grid-template-columns:1fr 1fr 1fr} }
+@media (min-width:680px){ .practice-controls{grid-template-columns:1fr 1fr} }
 .practice-controls select{min-height:44px; border-radius:12px; border:1px solid var(--line); background:var(--surface); color:var(--ink); padding:8px 12px; font:inherit; width:100%}
 .practice-row{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px}
 .practice-row .pr-count{color:var(--ink2); font-size:.9rem; flex:1 1 auto}
@@ -200,29 +213,32 @@ footer.note{color:var(--ink2); font-size:.8rem; margin:34px 0 0; border-top:1px 
   </div>
   <header class="top">
     <nav class="app-switch" aria-label="アプリ切替"><a class="active" href="#" aria-current="page">科目A 40days</a><a href="oic.html">科目A OIC 40days</a></nav><h1 id="appTitle" class="visually-hidden"></h1>
+    <p class="app-note" id="appNote">※科目A 40daysは基本情報科目Aの過去問から<br>　科目A OIC 40daysは科目A免除試験の過去問から出題</p>
     <p class="sub" id="appSub"></p>
         <div class="sync-bar" id="syncBar">
       <span class="sync-status" id="syncStatus"></span>
       <button class="btn hidden" id="syncBtn" type="button"></button>
     </div>
     <div class="cta-row" id="homeCtaRow">
-      <button class="btn primary today-cta" id="todayStudyBtn" type="button"></button>
+      <button class="btn primary today-cta" id="todayStudyBtn" type="button" aria-expanded="false" aria-controls="practicePanel"></button>
       <button class="btn today-cta" id="achieveBtn" type="button" aria-expanded="false" aria-controls="achievePanel"></button>
     </div>
     <div class="achieve-panel hidden" id="achievePanel">
       <div class="achieve-main"><b id="achievePct">0%</b><span id="achieveLabel"></span></div>
+      <div id="achieveRadar"></div>
       <div id="achieveFields"></div>
       <div id="achieveCorrect"></div>
     </div>
   </header>
 
   <main id="homeView">
-    <section class="practice-panel" id="practicePanel">
+    <section class="practice-panel hidden" id="practicePanel">
       <h2 id="practiceTitle"></h2>
       <p class="pr-note" id="practiceNote"></p>
       <div class="practice-controls">
         <select id="prYear" aria-label="年度"></select>
         <select id="prDiff" aria-label="難易度"></select>
+        <select id="prWrong" aria-label="対象"></select>
         <select id="prNum" aria-label="問題数"></select>
       </div>
       <div class="practice-row">
@@ -260,7 +276,7 @@ footer.note{color:var(--ink2); font-size:.8rem; margin:34px 0 0; border-top:1px 
       <div class="bar-label" id="dayScoreLabel"></div>
       <div id="quizList"></div>
     <div id="dayResult"></div>
-    <div style="text-align:center;margin:16px 0"><button class="btn danger" id="resetDayBtn2" type="button"></button></div>
+    <div style="text-align:center;margin:16px 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="backBtn2" type="button"></button><button class="btn danger" id="resetDayBtn2" type="button"></button></div>
     </section>
   </main>
 
@@ -326,7 +342,9 @@ var I18N = {
   ja: {
     title: "科目A 40days",
     sub: "2026/12/15〜2027/1/23 学習終了 ・ 試験は1/24 ・ 1日10問×40日（全240問・大半を2回）",
-    todayStudy: "今日の学習内容へ",
+    appNote: "※科目A 40daysは基本情報科目Aの過去問から<br>　科目A OIC 40daysは科目A免除試験の過去問から出題",
+    todayStudy: "問題を指定して解く",
+    todayStudyClose: "問題を指定して解くを閉じる",
     achieveBtn: "達成率",
     achieveLabel: function(a,t){ return "達成率（回答済みの問題 " + a + " / " + t + "）"; },
     achieveFields: "分野別の達成率",
@@ -348,7 +366,7 @@ var I18N = {
     covMeta: function(f,slots,a,t){ return "重点日 " + f + "日 ・ 出題 " + slots + "問 ・ 回答済みの問題 " + a + " / " + t; },
     daysLabel: "対象Day：",
     resetAll: "全体の記録をリセット",
-    back: "← Day一覧へ戻る",
+    back: "← 戻る",
     tabStudy: "解説モード", tabQuiz: "クイズモード",
     hintLabel: "ヒント強調表示",
     resetDay: "解答をリセットする",
@@ -386,12 +404,12 @@ var I18N = {
     footer: "※ 本アプリの解説は学習用の解説であり、IPAの公式解説ではありません。過去問の日本語・ミャンマー語テキストは機械支援で抽出・翻訳したもので、ネイティブによる逐語確認は行っていません。大切な箇所は公式の問題冊子でも確認してください。出題は2026年6月・7月・12月実施分の実物180問と補充60問の全240問で、解説は正解だけでなく不正解の選択肢すべてに触れています。40日×10問＝400問で大半の問題を2回解き、試験前日の1月23日までに学習を終える計画です。毎日解いて間違えた問題の解説を確認し、週次模試で60%以上を安定して取れるようになれば合格圏が目安です（保証ではありません）。",
     practiceTitle: "絞り込み演習（年度・難易度）",
     practiceNote: "条件に合う問題だけを集めて解けます。絞り込み演習の回答は全体の記録・前回の点数には保存されません（練習用）。",
-    yearAll: "年度：すべて", diffAll: "難易度：すべて",
+    yearAll: "年度：すべて", diffAll: "難易度：すべて", wrongAll: "対象：すべて", wrongOnly: "対象：間違えている問題だけ",
     diffOpt: function(d){ return "難易度：" + "★".repeat(d) + " " + ["","易","中","難"][d]; },
     numOpt: function(n){ return n === "all" ? "問題数：全問" : "問題数：" + n + "問（ランダム）"; },
     practiceCount: function(n){ return "条件に合う問題：" + n + "問"; },
     practiceStart: "演習を始める",
-    practiceHead: function(y, d){ return "絞り込み演習" + (y ? " ・ " + y : "") + (d ? " ・ " + "★".repeat(d) + " " + ["","易","中","難"][d] : ""); },
+    practiceHead: function(y, d, w){ return "絞り込み演習" + (y ? " ・ " + y : "") + (d ? " ・ " + "★".repeat(d) + " " + ["","易","中","難"][d] : "") + (w ? " ・ 間違えている問題だけ" : ""); },
     practiceSummary: function(n){ return "条件に合う問題から" + n + "問を出題しています。1問ごとに判定されますが、全体の記録・前回の点数には保存されません。"; },
     practiceResult: function(c, t){ return "演習完了！ スコア " + c + " / " + t; },
     practiceResultNote: "この結果は記録に保存されていません。",
@@ -400,7 +418,9 @@ var I18N = {
   my: {
     title: "科目A 40days",
     sub: "2026/12/15〜2027/1/23 သင်ယူမှု ပြီးဆုံးမည် ・ စာမေးပွဲမှာ 1/24 ・ တစ်နေ့ မေးခွန်း 10 ခု × 40 ရက် (မေးခွန်း 240 ခုလုံး・အများစုကို 2 ကြိမ်)",
-    todayStudy: "ယနေ့ သင်ယူရမည့် အကြောင်းအရာသို့ (今日の学習内容へ)",
+    appNote: "※科目A 40days သည် အခြေခံသတင်းအချက်အလက် ဘာသာရပ် A ၏ ယခင်မေးခွန်းများမှ၊<br>　科目A OIC 40days သည် ဘာသာရပ် A ကင်းလွတ်ခွင့် စာမေးပွဲ၏ ယခင်မေးခွန်းများမှ ထုတ်ထားသည် (科目A 40daysは基本情報科目Aの過去問から／科目A OIC 40daysは科目A免除試験の過去問から出題)",
+    todayStudy: "မေးခွန်းရွေးချယ်၍ ဖြေဆိုရန် (問題を指定して解く)",
+    todayStudyClose: "မေးခွန်းရွေးချယ်၍ ဖြေဆိုရန် ကို ပိတ်ရန် (問題を指定して解くを閉じる)",
     achieveBtn: "အောင်မြင်မှု နှုန်း (達成率)",
     achieveLabel: function(a,t){ return "အောင်မြင်မှု နှုန်း (達成率) — ဖြေဆိုပြီးသော မေးခွန်း (回答済みの問題) " + a + " / " + t; },
     achieveFields: "နယ်ပယ်အလိုက် အောင်မြင်မှု နှုန်း (分野別の達成率)",
@@ -422,7 +442,7 @@ var I18N = {
     covMeta: function(f,slots,a,t){ return "အဓိကနေ့ (重点日) " + f + " ရက် ・ ထွက်ရှိမှု " + slots + " မေးခွန်း ・ ဖြေဆိုပြီးသော မေးခွန်း " + a + " / " + t; },
     daysLabel: "သက်ဆိုင်သော Day (対象Day)：",
     resetAll: "မှတ်တမ်းအားလုံးကို ပြန်လည်သတ်မှတ် (リセット)",
-    back: "← Day စာရင်းသို့ ပြန်သွားရန် (Day一覧へ戻る)",
+    back: "← ပြန်သွားရန် (戻る)",
     tabStudy: "ရှင်းလင်းချက် Mode (解説モード)", tabQuiz: "Quiz Mode (クイズモード)",
     hintLabel: "အရိပ်အမြွက် မီးမောင်းထိုးပြမှု (ヒント強調表示)",
     resetDay: "အဖြေများကို ပြန်လည်သတ်မှတ်ရန် (解答をリセットする)",
@@ -460,12 +480,12 @@ var I18N = {
     footer: "※ ဤ app ၏ ရှင်းလင်းချက်များသည် သင်ယူမှုအတွက် ရှင်းလင်းချက်များ ဖြစ်ပြီး IPA ၏ တရားဝင် ရှင်းလင်းချက်များ မဟုတ်ပါ။ ယခင် မေးခွန်းများ၏ ဂျပန်နှင့် မြန်မာ စာသားများကို စက်အကူအညီဖြင့် ထုတ်ယူ၍ ဘာသာပြန်ထားပြီး မွေးရပ်ဘာသာစကား ပြောဆိုသူမှ စာလုံးတိုင်း စစ်ဆေးထားခြင်း မရှိပါ။ အရေးကြီးသော အပိုင်းများအတွက် တရားဝင် မေးခွန်းစာအုပ်တွင်လည်း စစ်ဆေးပါ။ 40 ရက် × မေးခွန်း 10 ခု = မေးခွန်း 400 ခုဖြင့် မေးခွန်း 240 ခုလုံး (2026 ခုနှစ် ဇွန်・ဇူလိုင်・ဒီဇင်ဘာ ကျင်းပခဲ့သော အစစ်အမှန် မေးခွန်း 180 ခုနှင့် ဖြည့်စွက် 60 ခု) ကို ဖြေဆိုပြီး အများစုကို 2 ကြိမ် ဖြေဆိုကာ စာမေးပွဲ မတိုင်မီနေ့ ဇန်နဝါရီ 23 ရက်အထိ သင်ယူမှု ပြီးဆုံးမည့် အစီအစဉ် ဖြစ်သည်။ နေ့တိုင်း ဖြေဆိုပြီး မှားယွင်းသော မေးခွန်းများ၏ ရှင်းလင်းချက် (解説) ကို စစ်ဆေးကာ အပတ်စဉ် Mock Test တွင် 60% အထက်ကို တည်ငြိမ်စွာ ရရှိလာလျှင် အောင်မြင်မှု အတိုင်းအတာ (合格圏) ၏ မှတ်တိုင် ဖြစ်သည် (အာမခံချက် မဟုတ်ပါ)။",
     practiceTitle: "စစ်ထုတ် လေ့ကျင့်ခန်း (絞り込み演習：年度・難易度)",
     practiceNote: "အခြေအနေနှင့် ကိုက်ညီသော မေးခွန်းများကိုသာ စုစည်း၍ ဖြေဆိုနိုင်သည်။ ဤလေ့ကျင့်ခန်း၏ အဖြေများကို မှတ်တမ်းတွင် သိမ်းဆည်းမည် မဟုတ်ပါ (絞り込み演習の回答は記録に保存されません)。",
-    yearAll: "နှစ် (年度)：အားလုံး", diffAll: "အခက်အခဲ (難易度)：အားလုံး",
+    yearAll: "နှစ် (年度)：အားလုံး", diffAll: "အခက်အခဲ (難易度)：အားလုံး", wrongAll: "ပစ်မှတ် (対象)：အားလုံး", wrongOnly: "ပစ်မှတ် (対象)：မှားနေသော မေးခွန်းများသာ (間違えている問題だけ)",
     diffOpt: function(d){ return "အခက်အခဲ (難易度)：" + "★".repeat(d) + " " + ["","易","中","難"][d]; },
     numOpt: function(n){ return n === "all" ? "မေးခွန်း အရေအတွက် (問題数)：အားလုံး" : "မေးခွန်း အရေအတွက် (問題数)：" + n + " (ランダム)"; },
     practiceCount: function(n){ return "ကိုက်ညီသော မေးခွန်း (条件に合う問題)：" + n; },
     practiceStart: "လေ့ကျင့်ခန်း စတင်ရန် (演習を始める)",
-    practiceHead: function(y, d){ return "စစ်ထုတ် လေ့ကျင့်ခန်း (絞り込み演習)" + (y ? " ・ " + y : "") + (d ? " ・ " + "★".repeat(d) + " " + ["","易","中","難"][d] : ""); },
+    practiceHead: function(y, d, w){ return "စစ်ထုတ် လေ့ကျင့်ခန်း (絞り込み演習)" + (y ? " ・ " + y : "") + (d ? " ・ " + "★".repeat(d) + " " + ["","易","中","難"][d] : "") + (w ? " ・ မှားနေသော မေးခွန်းများသာ (間違えている問題だけ)" : ""); },
     practiceSummary: function(n){ return "ကိုက်ညီသော မေးခွန်းများမှ " + n + " ခု ထုတ်ထားသည်။ မှတ်တမ်းတွင် သိမ်းဆည်းမည် မဟုတ်ပါ (記録に保存されません)。"; },
     practiceResult: function(c, t){ return "လေ့ကျင့်ခန်း ပြီးစီးပြီး (演習完了)！ ရမှတ် (スコア) " + c + " / " + t; },
     practiceResultNote: "ဤရလဒ်ကို မှတ်တမ်းတွင် သိမ်းဆည်းထားခြင်း မရှိပါ (記録に保存されていません)。",
@@ -527,18 +547,35 @@ function yearOf(q){
   if (q.examDate) return "令和" + (Number(q.examDate.slice(0, 4)) - 2018) + "年" + Number(q.examDate.slice(5, 7)) + "月実施";
   return "オリジナル補充";
 }
+function wrongQuestionIds(){
+  var latest = {};
+  Object.keys(answers).forEach(function(k){
+    var m = k.match(/^d(\d+)-(.+)$/);
+    if (!m) return;
+    var day = Number(m[1]), qid = m[2];
+    if (!latest[qid] || day > latest[qid].day) latest[qid] = { day: day, sel: answers[k] };
+  });
+  var wrong = {};
+  Object.keys(latest).forEach(function(qid){
+    var q = QMAP[qid];
+    if (q && latest[qid].sel !== q.answerIndex) wrong[qid] = true;
+  });
+  return wrong;
+}
 function practiceFiltered(){
   var y = document.getElementById("prYear").value;
   var d = Number(document.getElementById("prDiff").value || 0);
-  return FE_DATA.coreQuestions.filter(function(q){ return (!y || yearOf(q) === y) && (!d || q.diff === d); });
+  var wrongOnly = document.getElementById("prWrong").value === "wrong";
+  var wrong = wrongOnly ? wrongQuestionIds() : null;
+  return FE_DATA.coreQuestions.filter(function(q){ return (!y || yearOf(q) === y) && (!d || q.diff === d) && (!wrongOnly || wrong[q.id]); });
 }
 function renderPracticePanel(){
   var L = t();
   var years = [];
   FE_DATA.coreQuestions.forEach(function(q){ var y = yearOf(q); if (years.indexOf(y) < 0) years.push(y); });
   years.sort();
-  var yEl = document.getElementById("prYear"), dEl = document.getElementById("prDiff"), nEl = document.getElementById("prNum");
-  var yv = yEl.value, dv = dEl.value, nv = nEl.value || "20";
+  var yEl = document.getElementById("prYear"), dEl = document.getElementById("prDiff"), nEl = document.getElementById("prNum"), wEl = document.getElementById("prWrong");
+  var yv = yEl.value, dv = dEl.value, nv = nEl.value || "20", wv = wEl.value;
   document.getElementById("practiceTitle").textContent = L.practiceTitle;
   document.getElementById("practiceNote").textContent = L.practiceNote;
   yEl.innerHTML = '<option value="">' + esc(L.yearAll) + "</option>" + years.map(function(y){
@@ -547,6 +584,8 @@ function renderPracticePanel(){
   dEl.innerHTML = '<option value="">' + esc(L.diffAll) + "</option>" + [1,2,3].map(function(d){
     return '<option value="' + d + '">' + esc(L.diffOpt(d)) + "</option>"; }).join("");
   dEl.value = dv;
+  wEl.innerHTML = '<option value="">' + esc(L.wrongAll) + '</option><option value="wrong">' + esc(L.wrongOnly) + "</option>";
+  wEl.value = wv;
   nEl.innerHTML = ["10","20","all"].map(function(n){
     return '<option value="' + n + '">' + esc(L.numOpt(n)) + "</option>"; }).join("");
   nEl.value = nv;
@@ -567,7 +606,8 @@ function openPractice(){
   var picked = n === "all" ? pool : pool.slice(0, Number(n));
   practice = { day: 0, questionIds: picked.map(function(q){ return q.id; }),
                year: document.getElementById("prYear").value,
-               diff: Number(document.getElementById("prDiff").value || 0) };
+               diff: Number(document.getElementById("prDiff").value || 0),
+               wrongOnly: document.getElementById("prWrong").value === "wrong" };
   currentDay = 0; currentMode = "quiz"; achieveOpen = false;
   startAttempt(0);
   syncHomeOnlyUI();
@@ -578,8 +618,8 @@ function openPractice(){
 }
 function renderPractice(){
   var L = t();
-  document.getElementById("backBtn").textContent = L.back;
-  document.getElementById("dayTitle").textContent = L.practiceHead(practice.year, practice.diff);
+  document.getElementById("backBtn").textContent = L.back; document.getElementById("backBtn2").textContent = L.back;
+  document.getElementById("dayTitle").textContent = L.practiceHead(practice.year, practice.diff, practice.wrongOnly);
   document.getElementById("daySummary").textContent = L.practiceSummary(practice.questionIds.length);
   document.getElementById("tabStudy").textContent = L.tabStudy;
   document.getElementById("tabQuiz").textContent = L.tabQuiz;
@@ -590,6 +630,7 @@ function renderPractice(){
   renderQuiz(practice);
 }
 var achieveOpen = false;
+var practiceOpen = false;
 var filterMajor = "", filterCycle = "";
 
 function t(){ return I18N[lang]; }
@@ -681,7 +722,8 @@ function renderHeader(){
   var L = t(), s = allStats();
   document.getElementById("appTitle").textContent = L.title;
   document.getElementById("appSub").textContent = L.sub;
-  document.getElementById("todayStudyBtn").textContent = L.todayStudy;
+  document.getElementById("appNote").innerHTML = L.appNote;
+  document.getElementById("todayStudyBtn").textContent = practiceOpen ? L.todayStudyClose : L.todayStudy;
   document.getElementById("achieveBtn").textContent = L.achieveBtn;
   document.getElementById("resetAllBtn").textContent = L.resetAll;
   document.getElementById("noHit").textContent = L.noHit;
@@ -698,7 +740,7 @@ function syncHomeOnlyUI(){
   var backBar = document.getElementById("dayBackBar");
   if (backBar) backBar.classList.toggle("hidden", isHome);
   var backBtn = document.getElementById("backBtn");
-  if (backBtn) backBtn.textContent = t().back;
+  if (backBtn) backBtn.textContent = t().back; var backBtn2 = document.getElementById("backBtn2"); if (backBtn2) backBtn2.textContent = t().back;
   var row = document.getElementById("homeCtaRow");
   if (row) row.classList.toggle("hidden", !isHome);
   if (!isHome) achieveOpen = false;
@@ -713,6 +755,10 @@ function syncHomeOnlyUI(){
   if (appSub) appSub.classList.toggle("hidden", !isHome);
   var btn = document.getElementById("achieveBtn");
   if (btn) btn.setAttribute("aria-expanded", showAchieve ? "true" : "false");
+  var pp = document.getElementById("practicePanel");
+  if (pp) pp.classList.toggle("hidden", !practiceOpen);
+  var pbtn = document.getElementById("todayStudyBtn");
+  if (pbtn){ pbtn.setAttribute("aria-expanded", practiceOpen ? "true" : "false"); pbtn.textContent = practiceOpen ? t().todayStudyClose : t().todayStudy; }
 }
 function correctBarLine(label, c, a, noData){
   var pct = a ? Math.round(c / a * 100) : 0;
@@ -722,6 +768,74 @@ function correctBarLine(label, c, a, noData){
 }
 function fieldLabelMy(f){
   return f === "テクノロジ系" ? "Technology (テクノロジ系)" : f === "マネジメント系" ? "Management (マネジメント系)" : "Strategy (ストラテジ系)";
+}
+/* 共通5軸レーダー: 科目A側(fe42_answers42)とOIC側(past40_answers)の回答記録を合算。
+   メタは id -> [軸0-4, 難易度diff, 正解index]。両ページに同じメタを埋め込み、同じグラフになる。 */
+var RADAR_META_A = {"2026-06-14-q01":[0,3,2],"2026-06-14-q02":[0,2,3],"2026-06-14-q03":[0,2,3],"2026-06-14-q04":[0,2,0],"2026-06-14-q05":[0,3,1],"2026-06-14-q06":[0,3,2],"2026-06-14-q07":[0,2,2],"2026-06-14-q08":[0,2,3],"2026-06-14-q09":[0,3,2],"2026-06-14-q10":[0,2,0],"2026-06-14-q11":[0,2,0],"2026-06-14-q12":[0,3,2],"2026-06-14-q13":[0,3,2],"2026-06-14-q14":[0,1,0],"2026-06-14-q15":[0,2,2],"2026-06-14-q16":[0,2,2],"2026-06-14-q17":[1,2,1],"2026-06-14-q18":[1,2,3],"2026-06-14-q19":[1,3,1],"2026-06-14-q20":[1,2,3],"2026-06-14-q21":[1,2,3],"2026-06-14-q22":[1,3,3],"2026-06-14-q23":[1,2,3],"2026-06-14-q24":[1,2,1],"2026-06-14-q25":[1,2,0],"2026-06-14-q26":[1,2,3],"2026-06-14-q27":[1,2,3],"2026-06-14-q28":[1,2,2],"2026-06-14-q29":[1,2,1],"2026-06-14-q30":[1,2,3],"2026-06-14-q31":[1,2,0],"2026-06-14-q32":[1,2,1],"2026-06-14-q33":[1,1,2],"2026-06-14-q34":[2,2,0],"2026-06-14-q35":[0,3,3],"2026-06-14-q36":[2,3,3],"2026-06-14-q37":[2,2,1],"2026-06-14-q38":[0,2,1],"2026-06-14-q39":[2,2,2],"2026-06-14-q40":[2,3,0],"2026-06-14-q41":[3,1,0],"2026-06-14-q42":[3,2,3],"2026-06-14-q43":[3,1,2],"2026-06-14-q44":[3,2,0],"2026-06-14-q45":[3,2,3],"2026-06-14-q46":[3,1,3],"2026-06-14-q47":[3,1,3],"2026-06-14-q48":[3,2,3],"2026-06-14-q49":[3,2,0],"2026-06-14-q50":[3,1,1],"2026-06-14-q51":[4,2,2],"2026-06-14-q52":[4,2,1],"2026-06-14-q53":[4,1,0],"2026-06-14-q54":[4,2,1],"2026-06-14-q55":[4,1,3],"2026-06-14-q56":[4,1,2],"2026-06-14-q57":[4,2,3],"2026-06-14-q58":[4,2,0],"2026-06-14-q59":[4,1,1],"2026-06-14-q60":[4,1,1],"2026-07-26-q01":[0,2,0],"2026-07-26-q02":[0,2,2],"2026-07-26-q03":[0,2,1],"2026-07-26-q04":[0,3,3],"2026-07-26-q05":[0,2,2],"2026-07-26-q06":[0,2,3],"2026-07-26-q07":[0,2,3],"2026-07-26-q08":[0,2,3],"2026-07-26-q09":[0,2,0],"2026-07-26-q10":[0,2,2],"2026-07-26-q11":[0,2,2],"2026-07-26-q12":[0,1,3],"2026-07-26-q13":[0,2,2],"2026-07-26-q14":[0,2,3],"2026-07-26-q15":[0,2,2],"2026-07-26-q16":[0,2,3],"2026-07-26-q17":[1,2,0],"2026-07-26-q18":[1,2,3],"2026-07-26-q19":[1,2,3],"2026-07-26-q20":[1,3,2],"2026-07-26-q21":[1,2,1],"2026-07-26-q22":[1,2,1],"2026-07-26-q23":[1,2,3],"2026-07-26-q24":[1,2,0],"2026-07-26-q25":[1,1,2],"2026-07-26-q26":[1,2,1],"2026-07-26-q27":[1,2,0],"2026-07-26-q28":[1,2,1],"2026-07-26-q29":[1,2,3],"2026-07-26-q30":[1,2,3],"2026-07-26-q31":[1,1,0],"2026-07-26-q32":[1,2,2],"2026-07-26-q33":[1,2,2],"2026-07-26-q34":[2,2,2],"2026-07-26-q35":[0,2,3],"2026-07-26-q36":[0,1,1],"2026-07-26-q37":[2,2,0],"2026-07-26-q38":[2,2,0],"2026-07-26-q39":[2,2,2],"2026-07-26-q40":[2,2,0],"2026-07-26-q41":[3,2,0],"2026-07-26-q42":[3,2,2],"2026-07-26-q43":[3,2,0],"2026-07-26-q44":[3,2,1],"2026-07-26-q45":[3,1,3],"2026-07-26-q46":[3,2,3],"2026-07-26-q47":[3,1,0],"2026-07-26-q48":[3,2,3],"2026-07-26-q49":[3,2,0],"2026-07-26-q50":[3,1,1],"2026-07-26-q51":[4,2,1],"2026-07-26-q52":[4,2,1],"2026-07-26-q53":[4,2,2],"2026-07-26-q54":[4,1,0],"2026-07-26-q55":[4,2,0],"2026-07-26-q56":[4,1,0],"2026-07-26-q57":[4,2,1],"2026-07-26-q58":[4,2,2],"2026-07-26-q59":[4,2,0],"2026-07-26-q60":[4,2,0],"2026-12-13-q01":[0,3,2],"2026-12-13-q02":[0,3,3],"2026-12-13-q03":[0,3,3],"2026-12-13-q04":[0,2,3],"2026-12-13-q05":[0,2,2],"2026-12-13-q06":[0,3,1],"2026-12-13-q07":[0,2,1],"2026-12-13-q08":[0,2,1],"2026-12-13-q09":[0,2,0],"2026-12-13-q10":[0,2,3],"2026-12-13-q11":[0,1,0],"2026-12-13-q12":[0,2,3],"2026-12-13-q13":[0,1,0],"2026-12-13-q14":[0,1,1],"2026-12-13-q15":[0,2,3],"2026-12-13-q16":[0,2,2],"2026-12-13-q17":[1,2,1],"2026-12-13-q18":[1,2,1],"2026-12-13-q19":[1,1,2],"2026-12-13-q20":[1,2,0],"2026-12-13-q21":[1,3,3],"2026-12-13-q22":[1,2,3],"2026-12-13-q23":[1,2,3],"2026-12-13-q24":[1,1,2],"2026-12-13-q25":[1,2,1],"2026-12-13-q26":[1,1,0],"2026-12-13-q27":[1,2,1],"2026-12-13-q28":[1,2,3],"2026-12-13-q29":[1,2,3],"2026-12-13-q30":[1,2,2],"2026-12-13-q31":[1,2,2],"2026-12-13-q32":[1,2,1],"2026-12-13-q33":[1,2,2],"2026-12-13-q34":[2,2,3],"2026-12-13-q35":[2,1,1],"2026-12-13-q36":[2,2,2],"2026-12-13-q37":[2,1,2],"2026-12-13-q38":[2,1,2],"2026-12-13-q39":[2,2,2],"2026-12-13-q40":[2,2,1],"2026-12-13-q41":[3,1,3],"2026-12-13-q42":[3,2,2],"2026-12-13-q43":[3,2,3],"2026-12-13-q44":[3,1,0],"2026-12-13-q45":[3,1,3],"2026-12-13-q46":[3,2,1],"2026-12-13-q47":[3,1,1],"2026-12-13-q48":[3,2,1],"2026-12-13-q49":[3,2,2],"2026-12-13-q50":[3,1,2],"2026-12-13-q51":[4,1,2],"2026-12-13-q52":[4,1,1],"2026-12-13-q53":[4,2,2],"2026-12-13-q54":[4,2,3],"2026-12-13-q55":[4,1,3],"2026-12-13-q56":[4,1,0],"2026-12-13-q57":[4,3,0],"2026-12-13-q58":[4,2,3],"2026-12-13-q59":[4,1,1],"2026-12-13-q60":[4,2,3],"orig-d13-q01":[0,2,0],"orig-d13-q02":[0,2,1],"orig-d13-q03":[0,2,2],"orig-d13-q04":[0,2,0],"orig-d13-q05":[0,2,2],"past-134":[0,2,3],"orig-d13-q07":[0,2,1],"past-147":[1,2,3],"past-151":[1,1,2],"past-175":[3,2,1],"orig-d14-q01":[1,2,2],"orig-d14-q02":[1,2,1],"past-227":[1,1,1],"past-301":[1,2,3],"past-369":[1,1,3],"past-139":[0,1,2],"pub-r08-q04":[0,2,1],"past-137":[0,2,0],"past-165":[2,2,2],"past-376":[2,1,0],"past-133":[0,2,2],"past-149":[1,2,1],"past-155":[1,2,1],"pub-r08-q02":[0,2,2],"pub-r08-q14":[3,2,3],"past-117":[4,1,3],"past-150":[1,2,3],"past-280":[0,2,1],"pub-r08-q01":[0,3,1],"pub-r08-q13":[3,2,0],"past-219":[1,2,0],"past-293":[1,2,1],"past-362":[1,2,1],"past-359":[1,2,3],"past-434":[1,2,2],"pub-r08-q07":[1,3,3],"past-367":[1,1,0],"past-229":[1,2,2],"past-372":[1,2,0],"pub-r08-q09":[1,1,2],"pub-r08-q10":[1,2,2],"past-313":[2,2,3],"past-378":[2,2,3],"past-529":[2,2,0],"past-168":[2,1,0],"pub-r08-q12":[2,2,2],"pub-r08-q11":[2,1,0],"pub-r08-q08":[1,2,0],"past-221":[1,2,3],"past-224":[1,2,3],"past-103":[3,2,3],"past-41":[3,2,3],"past-105":[3,2,1],"pub-r08-q15":[3,2,2],"pub-r08-q17":[4,3,1],"pub-r08-q19":[4,1,0],"past-112":[4,2,2],"pub-r08-q16":[4,2,0],"pub-r08-q20":[4,3,1],"pub-r08-q18":[4,2,0]};
+var RADAR_META_OIC = {"1":[0,2,0],"3":[0,2,3],"8":[0,2,2],"9":[0,2,3],"10":[0,2,0],"13":[0,2,3],"14":[0,1,0],"16":[0,2,3],"18":[1,1,1],"19":[1,3,2],"20":[1,2,2],"21":[1,3,3],"22":[1,2,0],"23":[1,2,3],"24":[1,1,0],"25":[1,2,3],"26":[1,1,0],"27":[1,1,1],"28":[1,2,2],"29":[1,2,0],"30":[1,2,2],"31":[1,1,2],"32":[1,2,1],"33":[1,2,3],"34":[2,2,3],"35":[2,2,2],"36":[2,2,0],"37":[2,1,2],"38":[2,2,3],"39":[2,2,1],"40":[2,2,3],"42":[3,2,0],"43":[3,2,2],"44":[3,2,2],"48":[4,1,2],"50":[4,2,3],"52":[4,2,0],"55":[4,1,3],"58":[4,2,3],"59":[4,1,3],"61":[0,2,2],"63":[0,2,2],"64":[0,3,2],"68":[0,2,3],"70":[0,2,3],"71":[0,2,3],"74":[0,3,0],"76":[0,2,3],"77":[0,2,2],"78":[0,2,0],"79":[1,2,0],"80":[1,1,1],"81":[1,2,0],"82":[1,2,2],"83":[1,2,1],"84":[1,3,2],"85":[1,2,0],"86":[1,1,3],"87":[1,2,3],"88":[1,1,0],"89":[1,2,1],"90":[1,2,0],"91":[1,2,2],"92":[1,2,2],"93":[1,2,2],"94":[1,2,0],"95":[2,2,0],"96":[2,1,2],"97":[2,2,0],"98":[2,2,1],"100":[2,1,0],"101":[2,2,1],"102":[2,2,0],"106":[3,3,2],"107":[3,2,2],"108":[4,2,1],"109":[4,1,0],"110":[4,2,2],"111":[4,2,2],"113":[4,2,2],"114":[4,2,3],"115":[4,2,3],"116":[4,2,3],"118":[4,2,1],"119":[4,3,3],"136":[2,1,0],"148":[1,2,3],"157":[1,2,0],"158":[1,2,1],"160":[1,2,2],"161":[1,2,1],"164":[2,1,1],"174":[3,2,0],"179":[4,1,3],"187":[4,2,3],"188":[4,2,2],"189":[4,2,2],"204":[0,2,1],"206":[0,1,1],"217":[1,2,1],"220":[1,2,3],"222":[1,2,3],"225":[1,2,3],"237":[2,2,1],"238":[2,2,2],"241":[2,2,2],"243":[3,2,3],"249":[3,2,2],"257":[4,2,0],"261":[4,2,2],"263":[4,1,1],"265":[4,1,2],"277":[0,3,2],"282":[0,2,3],"292":[1,1,3],"298":[1,2,0],"299":[1,2,1],"302":[1,2,3],"303":[1,2,3],"304":[1,2,0],"306":[1,2,1],"311":[2,2,0],"324":[4,2,1],"327":[4,1,2],"331":[4,2,3],"332":[4,3,1],"333":[4,1,3],"337":[4,2,0],"341":[0,2,1],"353":[0,1,0],"361":[1,3,3],"363":[1,2,0],"368":[1,2,2],"375":[2,1,2],"380":[2,2,0],"385":[3,2,3],"395":[4,1,2],"397":[4,2,2],"400":[4,2,2],"401":[4,2,3],"402":[4,1,2],"415":[0,2,2],"419":[0,2,2],"422":[0,3,1],"424":[2,2,0],"432":[1,3,2],"437":[1,2,1],"449":[1,1,2],"454":[2,3,0],"455":[3,2,2],"458":[3,1,2],"459":[3,2,1],"461":[3,2,0],"472":[4,1,3],"475":[4,2,1],"476":[4,2,2],"491":[0,2,1],"493":[0,2,0],"494":[0,2,1],"496":[0,2,2],"501":[0,2,3],"507":[1,2,2],"508":[1,2,0],"509":[1,2,3],"525":[2,2,2],"528":[2,1,2],"540":[4,2,3],"543":[4,2,0],"546":[4,1,2],"547":[4,2,2],"564":[0,2,3],"578":[1,2,2],"580":[1,2,2],"585":[2,2,3],"586":[2,2,2],"602":[4,1,1],"606":[0,2,3],"610":[0,2,1],"611":[0,2,0],"612":[0,2,2],"613":[0,2,0],"614":[0,3,2],"615":[2,1,3],"616":[0,2,1],"617":[0,2,1],"618":[1,3,1],"619":[1,2,1],"620":[1,2,2],"621":[1,2,3],"622":[1,2,3],"623":[1,2,1],"624":[1,2,2],"625":[1,2,1],"626":[1,2,3],"627":[1,2,2],"628":[1,2,1],"629":[2,2,3],"630":[2,1,1],"631":[2,1,2],"632":[2,2,2],"633":[3,2,1],"635":[4,2,2],"637":[4,2,0],"638":[4,1,0],"639":[4,1,1],"641":[4,2,2],"642":[4,2,0],"643":[0,3,3],"645":[0,2,0],"646":[0,1,1],"647":[0,2,3],"648":[0,2,3],"649":[2,1,0],"650":[2,2,1],"651":[0,3,3],"652":[0,1,1],"653":[0,2,2],"654":[0,3,3],"655":[2,1,0],"656":[1,2,2],"657":[1,1,2],"658":[1,2,3],"659":[1,2,3],"660":[1,2,2],"661":[1,2,1],"662":[1,3,2],"663":[1,2,2],"664":[1,2,3],"665":[1,2,3],"666":[2,1,3],"667":[2,2,3],"668":[2,2,1],"669":[2,2,0],"670":[2,2,1],"671":[4,1,1],"672":[4,2,3],"674":[4,1,0],"676":[4,2,2],"679":[0,2,2],"684":[0,2,2],"685":[0,2,3],"686":[0,3,3],"687":[0,2,1],"689":[1,2,3],"690":[1,2,3],"691":[1,1,3],"692":[1,1,1],"693":[1,3,1],"694":[1,2,1],"695":[1,2,3],"696":[2,1,3],"697":[2,2,1],"698":[2,1,3],"699":[3,2,3],"700":[3,3,2],"701":[4,2,2],"702":[4,2,1],"703":[4,1,3],"704":[4,2,1],"705":[4,3,0],"706":[4,2,2],"707":[4,1,1],"711":[0,2,2],"712":[2,2,0],"713":[0,2,0],"714":[0,3,3],"715":[1,3,2],"716":[1,2,3],"717":[1,2,3],"718":[1,2,2],"719":[1,2,0],"720":[1,2,0],"721":[1,2,2],"722":[1,2,0],"723":[1,2,2],"724":[2,1,1],"725":[3,2,3],"726":[3,2,0],"727":[3,3,2],"728":[4,2,3],"729":[4,2,0],"730":[4,2,1],"731":[4,1,2],"732":[4,2,1],"733":[4,2,2],"735":[0,2,2],"736":[0,1,0],"737":[0,2,2],"738":[1,3,2],"739":[1,2,0],"740":[1,1,3],"741":[1,2,2],"742":[2,2,2],"743":[2,2,2],"744":[2,2,2],"745":[3,2,0],"746":[3,1,3],"747":[4,2,2],"748":[4,2,2],"749":[4,1,3],"750":[4,2,1],"751":[4,2,1],"752":[4,2,1],"753":[4,1,1],"754":[4,2,2],"755":[4,2,1],"756":[4,2,3],"758":[0,2,3],"759":[2,2,0],"760":[1,2,1],"761":[1,2,1],"762":[1,2,2],"763":[1,2,1],"764":[1,1,3],"765":[1,1,1],"766":[1,1,3],"768":[1,2,3],"769":[1,2,2],"770":[1,2,2],"771":[1,3,2],"772":[2,2,1],"773":[2,2,3],"774":[2,2,0],"775":[3,2,1],"776":[3,3,3],"777":[3,1,3],"778":[4,1,2],"779":[4,1,0],"780":[4,2,0],"781":[4,2,0],"782":[0,1,2],"785":[0,2,0],"786":[1,2,1],"787":[0,2,0],"788":[1,2,3],"789":[1,1,0],"790":[1,2,1],"791":[1,2,3],"792":[1,2,0],"794":[2,2,3],"795":[3,1,2],"796":[3,2,3],"797":[3,2,0],"798":[3,2,1],"799":[4,2,3],"800":[4,1,0],"801":[4,1,2],"802":[4,2,2],"804":[0,3,1],"805":[2,2,3],"806":[0,1,0],"807":[0,2,0],"808":[0,2,3],"810":[1,2,1],"811":[1,3,0],"812":[1,2,1],"813":[1,2,2],"814":[1,2,2],"815":[1,2,2],"816":[1,3,2],"817":[1,2,1],"818":[2,1,2],"819":[3,2,3],"820":[3,2,0],"821":[3,2,0],"822":[4,2,2],"823":[4,2,1],"824":[0,2,0],"827":[0,1,1],"828":[0,2,1],"829":[1,2,0],"830":[1,1,1],"831":[1,2,1],"832":[1,2,3],"833":[1,2,0],"834":[1,2,1],"835":[1,2,3],"836":[3,2,1],"837":[3,3,0],"838":[4,1,2],"839":[4,2,3],"840":[4,2,3],"841":[4,2,3],"842":[4,1,3],"843":[4,2,1],"844":[4,1,2],"845":[4,2,2],"846":[4,3,3],"847":[4,2,1],"848":[1,2,0]};
+function radarStats(){
+  var st = [];
+  for (var i = 0; i < 5; i++) st.push({ a: 0, c: 0, e: 0 });
+  var w = [0.9, 0.5, 0.25];
+  function add(meta, sel){
+    if (!meta || typeof sel !== "number") return;
+    var s = st[meta[0]];
+    s.a++; s.e += w[(meta[1] || 2) - 1];
+    if (sel === meta[2]) s.c++;
+  }
+  var aAns = {}, oAns = {};
+  try { aAns = JSON.parse(localStorage.getItem("fe42_answers42") || "{}") || {}; } catch(e){}
+  try { oAns = JSON.parse(localStorage.getItem("past40_answers") || "{}") || {}; } catch(e){}
+  Object.keys(aAns).forEach(function(k){
+    var m = k.match(/^d\d+-(.+)$/);
+    if (m) add(RADAR_META_A[m[1]], aAns[k]);
+  });
+  Object.keys(oAns).forEach(function(k){ add(RADAR_META_OIC[k], oAns[k]); });
+  return st;
+}
+function radarHtml(){
+  var my = (typeof lang !== "undefined" && lang === "my");
+  var names = my
+    ? ["အခြေခံ・ကွန်ပျူတာ စနစ် (基礎・システム)", "ကွန်ရက်・လုံခြုံရေး・DB (ネットワーク・セキュリティ・DB)", "ဖွံ့ဖြိုးတိုးတက်မှု နည်းပညာ (開発技術)", "Management (マネジメント系)", "Strategy (ストラテジ系)"]
+    : ["基礎理論・コンピュータシステム", "ネットワーク・セキュリティ・DB", "開発技術", "マネジメント系", "ストラテジ系"];
+  var title = my ? "ဘုံ Radar (共通レーダー：科目A＋OIC)" : "共通レーダー（科目A＋OIC）";
+  var legAct = my ? "မှန်ကန်မှု နှုန်း (正答率)" : "正答率";
+  var legExp = my ? "မျှော်မှန်း မှန်ကန်မှု နှုန်း (期待正答率・難易度換算)" : "期待正答率（難易度換算）";
+  var noAns = my ? "မဖြေရသေး (未回答)" : "未回答";
+  var st = radarStats();
+  var cx = 200, cy = 160, R = 105;
+  function pt(i, frac){
+    var ang = -Math.PI / 2 + i * 2 * Math.PI / 5;
+    return [(cx + R * frac * Math.cos(ang)).toFixed(1), (cy + R * frac * Math.sin(ang)).toFixed(1)];
+  }
+  function poly(fracs){
+    return fracs.map(function(f, i){ return pt(i, f).join(","); }).join(" ");
+  }
+  var act = st.map(function(s){ return s.a ? s.c / s.a : 0; });
+  var exp = st.map(function(s){ return s.a ? s.e / s.a : 0; });
+  var h = '<div class="radar-wrap"><div class="fbar-line"><span><b>' + esc(title) + '</b></span><span></span></div>';
+  h += '<svg viewBox="0 0 400 330" role="img" aria-label="' + esc(title) + '">';
+  [0.25, 0.5, 0.75, 1].forEach(function(f){
+    h += '<polygon class="radar-grid" points="' + poly([f, f, f, f, f]) + '"/>';
+  });
+  for (var i = 0; i < 5; i++){
+    var p = pt(i, 1);
+    h += '<line class="radar-axis" x1="' + cx + '" y1="' + cy + '" x2="' + p[0] + '" y2="' + p[1] + '"/>';
+  }
+  h += '<polygon class="radar-exp" points="' + poly(exp) + '"/>';
+  h += '<polygon class="radar-act" points="' + poly(act) + '"/>';
+  st.forEach(function(s, i){
+    var ang = -Math.PI / 2 + i * 2 * Math.PI / 5;
+    var lx = cx + (R + 14) * Math.cos(ang), ly = cy + (R + 14) * Math.sin(ang);
+    var anchor = Math.cos(ang) > 0.3 ? "start" : (Math.cos(ang) < -0.3 ? "end" : "middle");
+    var stat = s.a ? (s.c + " / " + s.a + "・" + Math.round(s.c / s.a * 100) + "%") : noAns;
+    h += '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + anchor + '">' +
+      '<tspan class="radar-label" x="' + lx.toFixed(1) + '" dy="0">' + esc(names[i]) + '</tspan>' +
+      '<tspan class="radar-stat" x="' + lx.toFixed(1) + '" dy="14">' + esc(stat) + '</tspan></text>';
+  });
+  h += '</svg><div class="radar-legend"><span><span class="sw sw-act"></span>' + esc(legAct) + '</span>' +
+    '<span><span class="sw sw-exp"></span>' + esc(legExp) + '</span></div></div>';
+  return h;
 }
 function renderAchievePanel(){
   var L = t(), s = allStats();
@@ -769,6 +883,7 @@ function renderAchievePanel(){
   });
   ch += "</div>";
   document.getElementById("achieveCorrect").innerHTML = ch;
+  document.getElementById("achieveRadar").innerHTML = radarHtml();
 }
 function dayMatches(s){
   if (filterCycle && s.cycle !== Number(filterCycle)) return false;
@@ -874,7 +989,7 @@ function expectedNote(ids){
 }
 function renderDay(){
   var L = t(), s = schedOf(currentDay);
-  document.getElementById("backBtn").textContent = L.back;
+  document.getElementById("backBtn").textContent = L.back; document.getElementById("backBtn2").textContent = L.back;
   document.getElementById("dayTitle").textContent = "Day " + s.day + " ・ " + dayDateFull(s.day) + " — " + dayTitle(s);
   document.getElementById("daySummary").textContent = expectedNote(s.questionIds);
   document.getElementById("tabStudy").textContent = L.tabStudy;
@@ -1097,13 +1212,14 @@ document.getElementById("resetDayBtn").addEventListener("click", function(){
   renderQuiz(practice ? practice : schedOf(currentDay)); renderHeader();
   window.scrollTo(0, 0);
 });
+document.getElementById("backBtn2").addEventListener("click", function(){ document.getElementById("backBtn").click(); });
 document.getElementById("resetDayBtn2").addEventListener("click", function(){
   if (currentDay === null) return;
   startAttempt(currentDay);
   renderQuiz(practice ? practice : schedOf(currentDay)); renderHeader();
   window.scrollTo(0, 0);
 });
-["prYear", "prDiff", "prNum"].forEach(function(id){
+["prYear", "prDiff", "prNum", "prWrong"].forEach(function(id){
   document.getElementById(id).addEventListener("change", renderPracticePanel);
 });
 document.getElementById("prStart").addEventListener("click", openPractice);
@@ -1161,7 +1277,16 @@ function goToToday(){
   if (typeof requestAnimationFrame === "function") requestAnimationFrame(function(){ setTimeout(doScroll, 30); });
   else setTimeout(doScroll, 30);
 }
-document.getElementById("todayStudyBtn").addEventListener("click", goToToday);
+document.getElementById("todayStudyBtn").addEventListener("click", function(){
+  practiceOpen = !practiceOpen;
+  if (practiceOpen) achieveOpen = false;
+  renderAchievePanel();
+  syncHomeOnlyUI();
+  if (practiceOpen){
+    var pp = document.getElementById("practicePanel");
+    if (pp) pp.scrollIntoView({ block: "start", behavior: "auto" });
+  }
+});
 document.getElementById("achieveBtn").addEventListener("click", function(){
   achieveOpen = !achieveOpen;
   renderAchievePanel();
