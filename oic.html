@@ -82,6 +82,7 @@ h2.sec{font-size:1.1rem; margin:26px 0 10px}
 .achieve-main{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
 .achieve-main b{font-size:1.9rem; line-height:1.1; color:var(--accent)}
 .achieve-main span{color:var(--ink2); font-size:.88rem}
+.achieve-overall{margin-top:16px; border-top:1px solid var(--line); padding-top:12px}
 .radar-wrap{margin-top:14px}
 .radar-wrap svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
 .radar-grid{fill:none;stroke:var(--line);stroke-width:1}
@@ -230,10 +231,12 @@ footer.note{color:var(--ink2); font-size:.8rem; margin:34px 0 0; border-top:1px 
       <button class="btn today-cta" id="achieveBtn" type="button" aria-expanded="false" aria-controls="achievePanel">達成率</button>
     </div>
     <div class="achieve-panel hidden" id="achievePanel">
-      <div class="achieve-main"><b id="achievePct">0%</b><span id="achieveLabel"></span></div>
       <div id="achieveRadar"></div>
-      <div id="achieveFields"></div>
       <div id="achieveCorrect"></div>
+      <div class="achieve-overall" id="achieveOverall">
+        <div class="achieve-main"><b id="achievePct">0%</b><span id="achieveLabel"></span></div>
+        <div id="achieveBar"></div>
+      </div>
     </div>
   </header>
 
@@ -384,7 +387,7 @@ ja:{
   lastScore:(sc,t)=>'前回の点数 '+sc+' / '+t,lastNone:'前回の点数 未受験',
   review:'模擬試験（前日・60問）',mock39:'模擬試験（前々日・60問）',normal:'過去問10問',
   achieveLabel:(a,t)=>'達成率（模擬試験を除く・回答済みの問題 '+a+' / 開放済みの問題 '+t+'）',
-  fieldAchieve:'分野別の達成率（模擬試験を除く）',correctGraph:'正解率グラフ（模擬試験を除く）',correctOverall:'全体の正解率',
+correctGraph:'正解率グラフ（模擬試験を除く）',correctOverall:'全体の正解率',
   noAnswer:'まだ回答がありません',correctCounts:(c,a)=>'正解 '+c+' / 回答済みの問題 '+a,
   stillNo:'0 / 0 (0%) ・ まだ回答がありません',
   fieldMix:(t,m)=>'テクノロジ系'+t+'問 ・ マネジメント／ストラテジ系'+m+'問',
@@ -427,7 +430,6 @@ my:{
   lastScore:(sc,t)=>'ယခင်အမှတ် (前回の点数) '+sc+' / '+t,lastNone:'ယခင်အမှတ် မဖြေရသေး (前回の点数 未受験)',
   review:'Mock Exam (模擬試験・前日・60問)',mock39:'Mock Exam (模擬試験・前々日・60問)',normal:'ယခင်မေးခွန်း 10 ခု (過去問10問)',
   achieveLabel:(a,t)=>'အောင်မြင်မှု နှုန်း (達成率・模擬試験を除く) — စမ်းသပ်စာမေးပွဲ မပါ (模擬試験を除く)・ဖြေဆိုပြီးသော မေးခွန်း (回答済みの問題) '+a+' / ဖွင့်ထားသော မေးခွန်း (開放済みの問題) '+t,
-  fieldAchieve:'နယ်ပယ်အလိုက် အောင်မြင်မှု နှုန်း (分野別の達成率・模擬試験を除く)',
   correctGraph:'မှန်ကန်မှု နှုန်း ဂရပ် (正解率グラフ・模擬試験を除く)',correctOverall:'စုစုပေါင်း မှန်ကန်မှု နှုန်း (全体の正解率)',
   noAnswer:'ဖြေဆိုထားသော မေးခွန်း မရှိသေးပါ (まだ回答がありません)',
   correctCounts:(c,a)=>'အဖြေမှန် (正解) '+c+' / ဖြေဆိုပြီးသော မေးခွန်း '+a,
@@ -509,11 +511,6 @@ function dayFieldMix(i){
   let tech=0,mgmt=0;
   DATA.days[i].forEach(id=>{if(QMAP[id].field==='テクノロジ系')tech++;else mgmt++});
   return L().fieldMix(tech,mgmt);
-}
-function barLine(label,a,tot){
-  const pct=tot?Math.round(a/tot*100):0;
-  return '<div class="fbar-line"><span>'+esc(label)+'</span><span>'+a+' / '+tot+' ('+pct+'%)</span></div>'
-    +'<div class="pbar"><i style="width:'+pct+'%"></i></div>';
 }
 function correctBarLine(label,c,a){
   const pct=a?Math.round(c/a*100):0;
@@ -618,8 +615,8 @@ function radarHtml(){
   return h;
 }
 function renderAchievePanel(){
-  let a=0,c=0;const gA={},gC={};
-  GENRES.forEach(g=>{gA[g]=[0,0];gC[g]=[0,0]});
+  let a=0,c=0;const gC={};
+  GENRES.forEach(g=>{gC[g]=[0,0]});
   DATA.questions.forEach(q=>{
     if(q.id in answers){
       a++;
@@ -633,15 +630,14 @@ function renderAchievePanel(){
     if(i>=38||!unlocked(i))return;
     ids.forEach(id=>{
       const q=QMAP[id];if(!q)return;
-      total++;if(gA[q.genre])gA[q.genre][1]++;
-      if(id in answers){ua++;if(gA[q.genre])gA[q.genre][0]++}
+      total++;
+      if(id in answers)ua++;
     });
   });
-  $('achievePct').textContent=(total?Math.round(ua/total*100):0)+'%';
+  const apct=total?Math.round(ua/total*100):0;
+  $('achievePct').textContent=apct+'%';
   $('achieveLabel').textContent=L().achieveLabel(ua,total);
-  let fh='<div class="fbar-line" style="margin-top:12px"><span><b>'+esc(L().fieldAchieve)+'</b></span><span></span></div>';
-  GENRES.forEach(g=>{fh+=barLine(genreLabel(g),gA[g][0],gA[g][1])});
-  $('achieveFields').innerHTML=fh;
+  $('achieveBar').innerHTML='<div class="bar" role="progressbar" aria-label="'+esc(L().achieveLabel(ua,total))+'"><i style="width:'+apct+'%"></i></div>';
   const cpct=a?Math.round(c/a*100):0;
   let ch='<div class="correct-graph" id="correctGraph">'
     +'<div class="fbar-line"><span><b>'+esc(L().correctGraph)+'</b></span><span></span></div>'

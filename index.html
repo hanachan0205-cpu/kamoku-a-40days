@@ -85,6 +85,7 @@ h2.sec{font-size:1.1rem; margin:26px 0 10px}
 .achieve-main{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
 .achieve-main b{font-size:1.9rem; line-height:1.1; color:var(--accent)}
 .achieve-main span{color:var(--ink2); font-size:.88rem}
+.achieve-overall{margin-top:16px; border-top:1px solid var(--line); padding-top:12px}
 .radar-wrap{margin-top:14px}
 .radar-wrap svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
 .radar-grid{fill:none;stroke:var(--line);stroke-width:1}
@@ -223,10 +224,12 @@ footer.note{color:var(--ink2); font-size:.8rem; margin:34px 0 0; border-top:1px 
       <button class="btn today-cta" id="achieveBtn" type="button" aria-expanded="false" aria-controls="achievePanel"></button>
     </div>
     <div class="achieve-panel hidden" id="achievePanel">
-      <div class="achieve-main"><b id="achievePct">0%</b><span id="achieveLabel"></span></div>
       <div id="achieveRadar"></div>
-      <div id="achieveFields"></div>
       <div id="achieveCorrect"></div>
+      <div class="achieve-overall" id="achieveOverall">
+        <div class="achieve-main"><b id="achievePct">0%</b><span id="achieveLabel"></span></div>
+        <div id="achieveBar"></div>
+      </div>
     </div>
   </header>
 
@@ -345,7 +348,6 @@ var I18N = {
     todayStudyClose: "問題を指定して解くを閉じる",
     achieveBtn: "達成率",
     achieveLabel: function(a,t){ return "達成率（模擬試験を除く・回答済みの問題 " + a + " / 開放済みの問題 " + t + "）"; },
-    achieveFields: "分野別の達成率（模擬試験を除く）",
     correctGraphTitle: "正解率グラフ（模擬試験を除く）",
     correctOverall: "全体の正解率",
     correctNoData: "まだ回答がありません",
@@ -420,7 +422,6 @@ var I18N = {
     todayStudyClose: "မေးခွန်းရွေးချယ်၍ ဖြေဆိုရန် ကို ပိတ်ရန် (問題を指定して解くを閉じる)",
     achieveBtn: "အောင်မြင်မှု နှုန်း (達成率)",
     achieveLabel: function(a,t){ return "အောင်မြင်မှု နှုန်း (達成率・模擬試験を除く) — စမ်းသပ်စာမေးပွဲ မပါ (模擬試験を除く)・ဖြေဆိုပြီးသော မေးခွန်း (回答済みの問題) " + a + " / ဖွင့်ထားသော မေးခွန်း (開放済みの問題) " + t; },
-    achieveFields: "နယ်ပယ်အလိုက် အောင်မြင်မှု နှုန်း (分野別の達成率・模擬試験を除く)",
     correctGraphTitle: "မှန်ကန်မှု နှုန်း ဂရပ် (正解率グラフ・模擬試験を除く)",
     correctOverall: "စုစုပေါင်း မှန်ကန်မှု နှုန်း (全体の正解率)",
     correctNoData: "ဖြေဆိုထားသော မေးခွန်း မရှိသေးပါ (まだ回答がありません)",
@@ -736,11 +737,6 @@ function renderHeader(){
   document.getElementById("footerNote").innerHTML = esc(I18N.ja.footer) + "<br><br>" + esc(I18N.my.footer);
   renderAchievePanel();
 }
-function barLine(label, a, tot){
-  var pct = tot ? Math.round(a / tot * 100) : 0;
-  return '<div class="fbar-line"><span>' + esc(label) + '</span><span>' + a + " / " + tot + " (" + pct + '%)</span></div>' +
-    '<div class="pbar"><i style="width:' + pct + '%"></i></div>';
-}
 function syncHomeOnlyUI(){
   var isHome = currentDay === null;
   var backBar = document.getElementById("dayBackBar");
@@ -850,21 +846,7 @@ function renderAchievePanel(){
   var pct = s.unlockedTotal ? Math.round(s.unlockedAnswered / s.unlockedTotal * 100) : 0;
   document.getElementById("achievePct").textContent = pct + "%";
   document.getElementById("achieveLabel").textContent = L.achieveLabel(s.unlockedAnswered, s.unlockedTotal);
-  var fA = { "テクノロジ系": [0,0], "マネジメント系": [0,0], "ストラテジ系": [0,0] };
-  FE_DATA.schedule.forEach(function(sd){
-    if (sd.day > 38 || !isUnlocked(sd.day)) return; /* 分野別達成率も模擬試験を除外 */
-    sd.questionIds.forEach(function(qid){
-      var q = QMAP[qid];
-      fA[q.category][1]++;
-      if (answers[slotKey(sd.day, qid)] !== undefined) fA[q.category][0]++;
-    });
-  });
-  var fh = '<div class="fbar-line" style="margin-top:12px"><span><b>' + esc(L.achieveFields) + "</b></span><span></span></div>";
-  ["テクノロジ系","マネジメント系","ストラテジ系"].forEach(function(f){
-    var nm = lang === "my" ? fieldLabelMy(f) : f;
-    fh += barLine(nm, fA[f][0], fA[f][1]);
-  });
-  document.getElementById("achieveFields").innerHTML = fh;
+  document.getElementById("achieveBar").innerHTML = '<div class="bar" role="progressbar" aria-label="' + esc(L.achieveLabel(s.unlockedAnswered, s.unlockedTotal)) + '"><i style="width:' + pct + '%"></i></div>';
   /* Correct-rate graph: overall + per-field, from saved answers only. */
   var fC = { "テクノロジ系": [0,0], "マネジメント系": [0,0], "ストラテジ系": [0,0] };
   FE_DATA.schedule.forEach(function(sd){
