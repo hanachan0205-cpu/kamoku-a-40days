@@ -385,7 +385,7 @@ ja:{
   week:w=>'第'+w+'週',locked:'ロック中',unlock:d=>d+' 07:00 JST 解放',open:'学習できます',
   lastScore:(sc,t)=>'前回の点数 '+sc+' / '+t,lastNone:'前回の点数 未受験',
   review:'総復習（再利用の多い10問）',normal:'過去問10問',
-  achieveLabel:(a,t)=>'達成率（回答済みの問題 '+a+' / '+t+'）',
+  achieveLabel:(a,t)=>'達成率（回答済みの問題 '+a+' / 開放済みの問題 '+t+'）',
   fieldAchieve:'分野別の達成率',correctGraph:'正解率グラフ',correctOverall:'全体の正解率',
   noAnswer:'まだ回答がありません',correctCounts:(c,a)=>'正解 '+c+' / 回答済みの問題 '+a,
   stillNo:'0 / 0 (0%) ・ まだ回答がありません',
@@ -429,7 +429,7 @@ my:{
   open:'သင်ယူနိုင်သည် (学習できます)',
   lastScore:(sc,t)=>'ယခင်အမှတ် (前回の点数) '+sc+' / '+t,lastNone:'ယခင်အမှတ် မဖြေရသေး (前回の点数 未受験)',
   review:'စုစုပေါင်း ပြန်လည်သုံးသပ်မှု (総復習)',normal:'ယခင်မေးခွန်း 10 ခု (過去問10問)',
-  achieveLabel:(a,t)=>'အောင်မြင်မှု နှုန်း (達成率) — ဖြေဆိုပြီးသော မေးခွန်း '+a+' / '+t,
+  achieveLabel:(a,t)=>'အောင်မြင်မှု နှုန်း (達成率) — ဖြေဆိုပြီးသော မေးခွန်း (回答済みの問題) '+a+' / ဖွင့်ထားသော မေးခွန်း (開放済みの問題) '+t,
   fieldAchieve:'နယ်ပယ်အလိုက် အောင်မြင်မှု နှုန်း (分野別の達成率)',
   correctGraph:'မှန်ကန်မှု နှုန်း ဂရပ် (正解率グラフ)',correctOverall:'စုစုပေါင်း မှန်ကန်မှု နှုန်း (全体の正解率)',
   noAnswer:'ဖြေဆိုထားသော မေးခွန်း မရှိသေးပါ (まだ回答がありません)',
@@ -624,16 +624,24 @@ function renderAchievePanel(){
   let a=0,c=0;const gA={},gC={};
   GENRES.forEach(g=>{gA[g]=[0,0];gC[g]=[0,0]});
   DATA.questions.forEach(q=>{
-    if(gA[q.genre])gA[q.genre][1]++;
     if(q.id in answers){
-      a++;if(gA[q.genre])gA[q.genre][0]++;
+      a++;
       if(gC[q.genre])gC[q.genre][1]++;
       if(answers[q.id]===q.answer){c++;if(gC[q.genre])gC[q.genre][0]++}
     }
   });
-  const total=DATA.questions.length;
-  $('achievePct').textContent=(total?Math.round(a/total*100):0)+'%';
-  $('achieveLabel').textContent=L().achieveLabel(a,total);
+  /* 達成率は開放済みDayの問題だけを分母・分子にする（正解率グラフは従来どおり回答済み全体） */
+  let ua=0,total=0;
+  DATA.days.forEach((ids,i)=>{
+    if(!unlocked(i))return;
+    ids.forEach(id=>{
+      const q=QMAP[id];if(!q)return;
+      total++;if(gA[q.genre])gA[q.genre][1]++;
+      if(id in answers){ua++;if(gA[q.genre])gA[q.genre][0]++}
+    });
+  });
+  $('achievePct').textContent=(total?Math.round(ua/total*100):0)+'%';
+  $('achieveLabel').textContent=L().achieveLabel(ua,total);
   let fh='<div class="fbar-line" style="margin-top:12px"><span><b>'+esc(L().fieldAchieve)+'</b></span><span></span></div>';
   GENRES.forEach(g=>{fh+=barLine(genreLabel(g),gA[g][0],gA[g][1])});
   $('achieveFields').innerHTML=fh;
