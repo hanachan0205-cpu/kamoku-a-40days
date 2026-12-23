@@ -615,13 +615,20 @@ function radarHtml(){
   return h;
 }
 function renderAchievePanel(){
-  let a=0,c=0;const gC={};
-  GENRES.forEach(g=>{gC[g]=[0,0]});
+  let a=0,c=0;
+  /* 正解率グラフの分野分け（科目A側と共通の5分野）。OICはジャンルと出題問番号で振り分ける */
+  function field5(q){
+    const m=String(q.source||'').match(/問(\d+)/);const n=m?Number(m[1]):0;
+    if(q.genre==='コンピュータシステム')return n<=7?0:1; /* 問1-7: 基礎理論 */
+    if(q.genre==='ネットワークとセキュリティ'||q.genre==='データベース技術')return 2;
+    if(q.genre==='システム開発基礎')return 0; /* 開発技術は基礎理論と統合 */
+    return n<=50?3:4; /* マネジメントと戦略: 問41-50マネジメント、問51-60ストラテジ */
+  }
+  const gC=[[0,0],[0,0],[0,0],[0,0],[0,0]];
   DATA.questions.forEach(q=>{
     if(q.id in answers){
-      a++;
-      if(gC[q.genre])gC[q.genre][1]++;
-      if(answers[q.id]===q.answer){c++;if(gC[q.genre])gC[q.genre][0]++}
+      a++;const fi=field5(q);gC[fi][1]++;
+      if(answers[q.id]===q.answer){c++;gC[fi][0]++}
     }
   });
   /* 達成率は開放済みDayの問題だけを分母・分子にし、模擬試験Day39・40（index38・39）は除外。正解率グラフ・レーダーも、模試の回答を全体記録に保存しないことで除外される */
@@ -644,7 +651,8 @@ function renderAchievePanel(){
     +'<div class="correct-main"><b id="correctPct">'+cpct+'%</b><span>'+esc(L().correctOverall)+' ・ '
     +esc(a?L().correctCounts(c,a):L().noAnswer)+'</span></div>'
     +'<div class="bar cbar" role="progressbar" aria-label="'+esc(L().correctGraph)+'"><i style="width:'+cpct+'%"></i></div>';
-  GENRES.forEach(g=>{ch+=correctBarLine(genreLabel(g),gC[g][0],gC[g][1])});
+  const fieldNames=lang==='my'?["အခြေခံ・ဖွံ့ဖြိုးတိုးတက်မှု နည်းပညာ (基礎理論・開発技術)","Computer System (コンピュータシステム)","Network・Security・DB (ネットワーク・セキュリティ・DB)","Management (マネジメント系)","Strategy (ストラテジ系)"]:["基礎理論・開発技術","コンピュータシステム","ネットワーク・セキュリティ・DB","マネジメント系","ストラテジ系"];
+  fieldNames.forEach((nm,fi)=>{ch+=correctBarLine(nm,gC[fi][0],gC[fi][1])});
   ch+='</div>';
   $('achieveCorrect').innerHTML=ch;
   $('achieveRadar').innerHTML=radarHtml();

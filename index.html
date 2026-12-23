@@ -848,14 +848,23 @@ function renderAchievePanel(){
   document.getElementById("achieveLabel").textContent = L.achieveLabel(s.unlockedAnswered, s.unlockedTotal);
   document.getElementById("achieveBar").innerHTML = '<div class="bar" role="progressbar" aria-label="' + esc(L.achieveLabel(s.unlockedAnswered, s.unlockedTotal)) + '"><i style="width:' + pct + '%"></i></div>';
   /* Correct-rate graph: overall + per-field, from saved answers only. */
-  var fC = { "テクノロジ系": [0,0], "マネジメント系": [0,0], "ストラテジ系": [0,0] };
+  /* 正解率グラフの分野分け（OIC側と共通の5分野） */
+  function field5(q){
+    if (q.category === "マネジメント系") return 3;
+    if (q.category === "ストラテジ系") return 4;
+    if (q.major === "基礎理論" || q.major === "開発技術") return 0;
+    if (q.major === "コンピュータシステム") return 1;
+    return 2; /* 技術要素: ネットワーク・セキュリティ・DB・マルチメディア */
+  }
+  var fC = [[0,0],[0,0],[0,0],[0,0],[0,0]];
   FE_DATA.schedule.forEach(function(sd){
     if (sd.day > 38) return; /* 正解率グラフも模擬試験を除外 */
     sd.questionIds.forEach(function(qid){
       var q = QMAP[qid], k = slotKey(sd.day, qid);
       if (answers[k] !== undefined){
-        fC[q.category][0]++;
-        if (answers[k] === q.answerIndex) fC[q.category][1]++;
+        var fi = field5(q);
+        fC[fi][0]++;
+        if (answers[k] === q.answerIndex) fC[fi][1]++;
       }
     });
   });
@@ -865,9 +874,9 @@ function renderAchievePanel(){
     '<div class="correct-main"><b id="correctPct">' + cpct + '%</b><span>' + esc(L.correctOverall) + " ・ " +
       esc(s.answered ? L.correctCounts(s.correct, s.answered) : L.correctNoData) + "</span></div>" +
     '<div class="bar cbar" role="progressbar" aria-label="' + esc(L.correctGraphTitle) + '"><i style="width:' + cpct + '%"></i></div>';
-  ["テクノロジ系","マネジメント系","ストラテジ系"].forEach(function(f){
-    var nm = lang === "my" ? fieldLabelMy(f) : f;
-    ch += correctBarLine(nm, fC[f][1], fC[f][0], L.correctNoData);
+  var fieldNames = lang === "my" ? ["အခြေခံ・ဖွံ့ဖြိုးတိုးတက်မှု နည်းပညာ (基礎理論・開発技術)","Computer System (コンピュータシステム)","Network・Security・DB (ネットワーク・セキュリティ・DB)","Management (マネジメント系)","Strategy (ストラテジ系)"] : ["基礎理論・開発技術","コンピュータシステム","ネットワーク・セキュリティ・DB","マネジメント系","ストラテジ系"];
+  fieldNames.forEach(function(nm, fi){
+    ch += correctBarLine(nm, fC[fi][1], fC[fi][0], L.correctNoData);
   });
   ch += "</div>";
   document.getElementById("achieveCorrect").innerHTML = ch;
