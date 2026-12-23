@@ -305,7 +305,21 @@ let view={day:null,mode:'quiz'};
 let hintOn=store.get('fe42_hint',true);
 let practice=null; /* {ids:[...], year:'', diff:0} 絞り込み演習。記録には保存しない */
 function currentIds(){return practice?practice.ids:(view.day!==null?DATA.days[view.day]:[])}
-function yearOf(q){const m=String(q.source||'').match(/^(令和\d+年|平成\d+年)/);return m?m[1]:''}
+function yearOf(q){
+  /* 年度フィルタは原典（元の出題年度）基準。過去問道場URLの /kakomon/YY_(haru|aki)/ から取る。
+     YYが10以下は令和YY年、11以上は平成YY年。取れない問題は「すべての年度」でのみ対象。 */
+  const m=String(q.url||'').match(/\/kakomon\/(\d+)_(?:haru|aki)\//);
+  if(!m)return '';
+  const yy=Number(m[1]);
+  return yy<=10?'令和'+yy+'年':'平成'+yy+'年';
+}
+function yearSortKey(y){
+  let m=y.match(/平成(\d+)年/);
+  if(m)return (1988+Number(m[1]))*10;
+  m=y.match(/令和(\d+)年/);
+  if(m)return (2018+Number(m[1]))*10+1;
+  return 9999;
+}
 function highlight(text,keywords){
   const s=String(text==null?'':text);
   if(!hintOn||!keywords||!keywords.length)return esc(s);
@@ -332,7 +346,7 @@ function practiceFiltered(){
   return DATA.questions.filter(q=>(!y||yearOf(q)===y)&&(!d||q.diff===d)&&(!wrongOnly||(q.id in answers&&answers[q.id]!==q.answer)));
 }
 function renderPracticePanel(){
-  const years=[...new Set(DATA.questions.map(yearOf).filter(Boolean))].sort();
+  const years=[...new Set(DATA.questions.map(yearOf).filter(Boolean))].sort((a,b)=>yearSortKey(a)-yearSortKey(b));
   const yv=$('prYear').value,dv=$('prDiff').value,nv=$('prNum').value||'20',wv=$('prWrong').value;
   $('practiceTitle').textContent=L().practiceTitle;
   $('practiceNote').textContent=L().practiceNote;

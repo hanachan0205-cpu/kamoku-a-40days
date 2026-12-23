@@ -539,13 +539,18 @@ function finalizeAttempt(s){
 var currentDay = null, currentMode = "quiz";
 var practice = null; /* {questionIds:[...], year:"", diff:0} 絞り込み演習。記録には保存しない */
 function yearOf(q){
-  if (q.srcLabelJa){
-    var m = q.srcLabelJa.match(/(令和\d+年度公開問題|令和(?:元|\d+)年|平成\d+年)/);
-    if (m) return m[1];
-    return "過去問";
-  }
-  if (q.examDate) return "令和" + (Number(q.examDate.slice(0, 4)) - 2018) + "年" + Number(q.examDate.slice(5, 7)) + "月実施";
-  return "オリジナル補充";
+  /* 年度フィルタは原典（元の出題年度）基準。出典ラベルから年度が取れない問題は
+     「すべての年度」でのみ対象にする（免除試験の実施年では絞らない）。 */
+  if (!q.srcLabelJa) return "";
+  var m = q.srcLabelJa.match(/(令和\d+年度公開問題|令和(?:元|\d+)年|平成\d+年)/);
+  return m ? m[1] : "";
+}
+function yearSortKey(y){
+  var m = y.match(/平成(\d+)年/);
+  if (m) return [1988 + Number(m[1]), 0];
+  m = y.match(/令和(元|\d+)年/);
+  if (m) return [2018 + (m[1] === "元" ? 1 : Number(m[1])), /公開問題/.test(y) ? 2 : 1];
+  return [9999, 0];
 }
 function wrongQuestionIds(){
   var latest = {};
@@ -572,8 +577,8 @@ function practiceFiltered(){
 function renderPracticePanel(){
   var L = t();
   var years = [];
-  FE_DATA.coreQuestions.forEach(function(q){ var y = yearOf(q); if (years.indexOf(y) < 0) years.push(y); });
-  years.sort();
+  FE_DATA.coreQuestions.forEach(function(q){ var y = yearOf(q); if (y && years.indexOf(y) < 0) years.push(y); });
+  years.sort(function(a, b){ var ka = yearSortKey(a), kb = yearSortKey(b); return ka[0] - kb[0] || ka[1] - kb[1]; });
   var yEl = document.getElementById("prYear"), dEl = document.getElementById("prDiff"), nEl = document.getElementById("prNum"), wEl = document.getElementById("prWrong");
   var yv = yEl.value, dv = dEl.value, nv = nEl.value || "20", wv = wEl.value;
   document.getElementById("practiceTitle").textContent = L.practiceTitle;
